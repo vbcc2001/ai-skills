@@ -26,13 +26,43 @@ ai-skills/
 
 ## Skills 清单
 
+当前已收录一套完整的工程交付与复盘工作流（含全部前置依赖）：
+
+```text
+setup-matt-pocock-skills (首次初始化：Issue Tracker / 领域文档约定)
+  ├─▶ grill-with-docs (依赖 grilling + domain-modeling)
+  │     └─▶ to-spec ─▶ to-tickets ─▶ implement (依赖 tdd → codebase-design，以及 code-review)
+  │                                    └─▶ code-review ─▶ retro (依赖 writing-for-agents)
+  ├─▶ improve-codebase-architecture (依赖 codebase-design + grilling + domain-modeling)
+  └─▶ diagnosing-bugs (独立排障闭环：构造复现循环 → 最小化 → 假设验证 → 回归测试)
+```
+
 | 名称 | 说明 | 来源 | 上游更新时间 | 同步时间 | 路径 |
 | --- | --- | --- | --- | --- | --- |
+| `setup-matt-pocock-skills` | 初始化仓库工程技能配置（Issue Tracker、分诊标签与领域文档布局） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（MIT） | 2026-12-19（[`6634aff`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)） | 2026-12-31 | [`skills/setup-matt-pocock-skills`](skills/setup-matt-pocock-skills) |
 | `grilling` | 以设计树多轮问答的方式深度拷问方案、决策或想法，帮助用户压力测试思路并达成共识 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)（MIT） | 2026-12-27（[`5f1b898`](https://github.com/mattpocock/skills/commit/5f1b898d6bba14deb58e3055ae5333753333b245)） | 2026-12-31 | [`skills/grilling`](skills/grilling) |
 | `grill-with-docs` | 组合 `grilling` 与 `domain-modeling`，在深度拷问方案与设计的同时持续沉淀 ADR 和术语表文档 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs)（MIT） | 2026-08-15（[`447ca70`](https://github.com/mattpocock/skills/commit/447ca70872026d5b79d6073a546dac082117fed7)） | 2026-12-31 | [`skills/grill-with-docs`](skills/grill-with-docs) |
 | `domain-modeling` | 主动构建并打磨项目领域模型，在讨论设计时校准术语、维护 `GLOSSARY.md` 并谨慎沉淀架构决策记录（ADR） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling)（MIT） | 2026-12-23（[`9ea1c1c`](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280)） | 2026-12-31 | [`skills/domain-modeling`](skills/domain-modeling) |
+| `to-spec` | 将已讨论的内容直接整理成结构化 Spec（问题、方案、用户故事、测试接缝等）并发布到 Issue Tracker | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec)（MIT） | 2026-08-19（[`5c89081`](https://github.com/mattpocock/skills/commit/5c89081d4bbeb3d039a42093653f90bb698d780e)） | 2026-12-31 | [`skills/to-spec`](skills/to-spec) |
+| `to-tickets` | 将计划或 Spec 拆解为垂直切片（tracer-bullet）工单，声明阻塞依赖并发布到配置好的 Tracker | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets)（MIT） | 2026-11-29（[`255351f`](https://github.com/mattpocock/skills/commit/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777)） | 2026-12-31 | [`skills/to-tickets`](skills/to-tickets) |
+| `implement` | 按 Spec 或工单推进实现：先用 `tdd` 驱动开发、持续运行类型检查与测试、提交后再调用 `code-review` | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement)（MIT） | 2026-12-27（[`a4351dd`](https://github.com/mattpocock/skills/commit/a4351dd7ce7ab86cc94a183efb05abaccbae2470)） | 2026-12-31 | [`skills/implement`](skills/implement) |
+| `tdd` | 红绿循环测试驱动开发参考：定义好测试标准、测试位置、Mock 边界与循环纪律 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)（MIT） | 2026-12-11（[`5bcbaba`](https://github.com/mattpocock/skills/commit/5bcbabacf49c8158152a05ce361e0b5b846dd888)） | 2026-12-31 | [`skills/tdd`](skills/tdd) |
+| `codebase-design` | 深度模块设计共享词汇与方法论（深模块、接缝、适配器、二次设计等），辅助架构与测试接口决策 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design)（MIT） | 2026-10-29（[`7739eae`](https://github.com/mattpocock/skills/commit/7739eaed7f8f3915437a8def198a6d0d7206dbc7)） | 2026-12-31 | [`skills/codebase-design`](skills/codebase-design) |
+| `code-review` | 并行双子代理审查变更：分别从编码规范（含代码异味基线）与 Spec 契合度两轴独立报告 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review)（MIT） | 2026-12-14（[`665a2d0`](https://github.com/mattpocock/skills/commit/665a2d04a818b88e57e5f535f958794134857c25)） | 2026-12-31 | [`skills/code-review`](skills/code-review) |
+| `retro` | 对编码会话进行复盘，从导航指针、自动化护栏、编码规范、工具效率等维度提出环境改进建议 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)（MIT） | 2026-12-04（[`b6bfc4e`](https://github.com/mattpocock/skills/commit/b6bfc4e8dc8520259ea3f8a396e37a36bc85deb6)） | 2026-12-31 | [`skills/retro`](skills/retro) |
+| `writing-for-agents` | 面向 Agent 编写 Skill、`AGENTS.md` / `CLAUDE.md` 与引导文档的写作指南与信息层级原则 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)（MIT） | 2026-08-19（[`3216582`](https://github.com/mattpocock/skills/commit/321658273cb1d20b76026717d027d505790106d4)） | 2026-12-31 | [`skills/writing-for-agents`](skills/writing-for-agents) |
+| `improve-codebase-architecture` | 扫描代码库寻找模块深化（deepening）重构机会，生成可视化 HTML 报告并对选定方案展开多轮拷问 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture)（MIT） | 2026-12-27（[`7abba51`](https://github.com/mattpocock/skills/commit/7abba51febbd2ba636a1b9198192ab673f650af2)） | 2026-12-31 | [`skills/improve-codebase-architecture`](skills/improve-codebase-architecture) |
+| `diagnosing-bugs` | 疑难 Bug 与性能回退的系统排障闭环：先构造可复现的快速红绿反馈循环，再最小化、提可证伪假设、插桩定位并补回归测试 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs)（MIT） | 2026-10-07（[`f3fc563`](https://github.com/mattpocock/skills/commit/f3fc5632f401156837ee3872f14fe33ccf1024ea)） | 2026-12-31 | [`skills/diagnosing-bugs`](skills/diagnosing-bugs) |
 
 ### 详细说明
+
+#### `setup-matt-pocock-skills`
+
+- **用途**：首次在仓库中启用工程类技能前运行的配置技能（`disable-model-invocation: true`）。探测仓库现状并与用户确认后，生成 `docs/agents/issue-tracker.md`、`docs/agents/domain.md`（以及启用 `triage` 时的 `docs/agents/triage-labels.md`），并在 `CLAUDE.md` 或 `AGENTS.md` 中写入 `## Agent skills` 导航块。
+- **来源**：[`mattpocock/skills/skills/engineering/setup-matt-pocock-skills`](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`6634aff3416b6cd9cc6ac825ab68349096ff35eb`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)（更新于 `2026-12-19`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/setup-matt-pocock-skills/SKILL.md)、[`domain.md`](skills/setup-matt-pocock-skills/domain.md)、[`issue-tracker-github.md`](skills/setup-matt-pocock-skills/issue-tracker-github.md)、[`issue-tracker-gitlab.md`](skills/setup-matt-pocock-skills/issue-tracker-gitlab.md)、[`issue-tracker-local.md`](skills/setup-matt-pocock-skills/issue-tracker-local.md)、[`triage-labels.md`](skills/setup-matt-pocock-skills/triage-labels.md)、[`agents/openai.yaml`](skills/setup-matt-pocock-skills/agents/openai.yaml)
 
 #### `grilling`
 
@@ -58,6 +88,93 @@ ai-skills/
 - **上游版本**：`main` 分支 [`9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280`](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280)（更新于 `2026-12-23`）
 - **同步时间**：`2026-12-31`
 - **包含文件**：[`SKILL.md`](skills/domain-modeling/SKILL.md)、[`ADR-FORMAT.md`](skills/domain-modeling/ADR-FORMAT.md)、[`GLOSSARY-FORMAT.md`](skills/domain-modeling/GLOSSARY-FORMAT.md)、[`agents/openai.yaml`](skills/domain-modeling/agents/openai.yaml)
+
+#### `to-spec`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。直接综合当前会话共识与代码库调研结果（不再重复访谈），先与用户确认测试接缝（seam），再按模板输出包含问题陈述、方案、详尽用户故事、实现决策、测试决策与范围排除的 Spec，并发布到配置好的 Issue Tracker。
+- **前置配置**：[`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills)
+- **来源**：[`mattpocock/skills/skills/engineering/to-spec`](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`5c89081d4bbeb3d039a42093653f90bb698d780e`](https://github.com/mattpocock/skills/commit/5c89081d4bbeb3d039a42093653f90bb698d780e)（更新于 `2026-08-19`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/to-spec/SKILL.md)、[`agents/openai.yaml`](skills/to-spec/agents/openai.yaml)
+
+#### `to-tickets`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。将计划、Spec 或对话拆分为可独立验证的垂直切片（tracer-bullet）工单（大范围重构则按 expand–contract 序列拆批），标明 `Blocked by` 依赖关系，经用户确认粒度后发布到本地 `.scratch/` 或 GitHub/GitLab 等 Issue Tracker。
+- **前置配置**：[`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills)
+- **来源**：[`mattpocock/skills/skills/engineering/to-tickets`](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`255351f0a1d3a3a1b6fcf87200c1110f5e8c5777`](https://github.com/mattpocock/skills/commit/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777)（更新于 `2026-11-29`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/to-tickets/SKILL.md)、[`agents/openai.yaml`](skills/to-tickets/agents/openai.yaml)
+
+#### `implement`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。根据 Spec 或工单编号拉取上下文并实施开发：修改行为前先调用 `tdd`，过程中持续运行类型检查与单文件测试，末尾跑全量测试并提交，随后自动调用 `code-review` 审查本次会话的全部提交并补提交修复。
+- **依赖**：[`tdd`](skills/tdd)、[`code-review`](skills/code-review)
+- **来源**：[`mattpocock/skills/skills/engineering/implement`](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`a4351dd7ce7ab86cc94a183efb05abaccbae2470`](https://github.com/mattpocock/skills/commit/a4351dd7ce7ab86cc94a183efb05abaccbae2470)（更新于 `2026-12-27`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/implement/SKILL.md)、[`agents/openai.yaml`](skills/implement/agents/openai.yaml)
+
+#### `tdd`
+
+- **用途**：作为 `implement` 的依赖同时可独立使用。规范红 → 绿 TDD 循环，聚焦外部行为而非实现细节，提供好/坏测试范例与 Mock 原则；当模块接口形态或测试接缝不明确时，调用 `codebase-design` 获取共享设计词汇。
+- **依赖**：[`codebase-design`](skills/codebase-design)
+- **来源**：[`mattpocock/skills/skills/engineering/tdd`](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`5bcbabacf49c8158152a05ce361e0b5b846dd888`](https://github.com/mattpocock/skills/commit/5bcbabacf49c8158152a05ce361e0b5b846dd888)（更新于 `2026-12-11`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/tdd/SKILL.md)、[`tests.md`](skills/tdd/tests.md)、[`mocking.md`](skills/tdd/mocking.md)、[`agents/openai.yaml`](skills/tdd/agents/openai.yaml)
+
+#### `codebase-design`
+
+- **用途**：作为 `tdd` 的依赖参考同时可独立使用。定义深度模块设计（deep modules、interface、depth、seam、adapter、leverage、locality）的统一术语与方法，配套模块深化指南与“设计两次（Design It Twice）”方法论。
+- **来源**：[`mattpocock/skills/skills/engineering/codebase-design`](https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`7739eaed7f8f3915437a8def198a6d0d7206dbc7`](https://github.com/mattpocock/skills/commit/7739eaed7f8f3915437a8def198a6d0d7206dbc7)（更新于 `2026-10-29`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/codebase-design/SKILL.md)、[`DEEPENING.md`](skills/codebase-design/DEEPENING.md)、[`DESIGN-IT-TWICE.md`](skills/codebase-design/DESIGN-IT-TWICE.md)、[`agents/openai.yaml`](skills/codebase-design/agents/openai.yaml)
+
+#### `code-review`
+
+- **用途**：对指定基线（分支、提交或 tag）以来的变更进行双轴并行审查：独立上下文的两个子代理分别核查 **Standards**（仓库编码规范 + Fowler 代码异味基线）与 **Spec**（需求遗漏、范围蔓延、实现偏差），汇总时严格分轴呈现、互不掩盖。
+- **前置配置**：[`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills)
+- **来源**：[`mattpocock/skills/skills/engineering/code-review`](https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`665a2d04a818b88e57e5f535f958794134857c25`](https://github.com/mattpocock/skills/commit/665a2d04a818b88e57e5f535f958794134857c25)（更新于 `2026-12-14`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/code-review/SKILL.md)、[`agents/openai.yaml`](skills/code-review/agents/openai.yaml)
+
+#### `retro`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。对编码会话做系统复盘，调用 `writing-for-agents` 作为引导文档规范，从导航指针、自动化检查护栏、编码规范、全局 `AGENTS.md` 瘦身、工具调用效率、无效指令与信息获取七个维度，按严重度提出环境改进建议。
+- **依赖**：[`writing-for-agents`](skills/writing-for-agents)
+- **来源**：[`mattpocock/skills/skills/engineering/retro`](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`b6bfc4e8dc8520259ea3f8a396e37a36bc85deb6`](https://github.com/mattpocock/skills/commit/b6bfc4e8dc8520259ea3f8a396e37a36bc85deb6)（更新于 `2026-12-04`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/retro/SKILL.md)、[`agents/openai.yaml`](skills/retro/agents/openai.yaml)
+
+#### `writing-for-agents`
+
+- **用途**：作为 `retro` 的依赖参考同时可独立使用。总结面向 Agent 的文档（Skill、`AGENTS.md` / `CLAUDE.md`、参考文档）写作原则，涵盖上下文指针、上下文负载控制、信息层级与 Skill 触发机制设计。
+- **来源**：[`mattpocock/skills/skills/productivity/writing-for-agents`](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`321658273cb1d20b76026717d027d505790106d4`](https://github.com/mattpocock/skills/commit/321658273cb1d20b76026717d027d505790106d4)（更新于 `2026-08-19`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/writing-for-agents/SKILL.md)、[`SKILL-MECHANICS.md`](skills/writing-for-agents/SKILL-MECHANICS.md)、[`agents/openai.yaml`](skills/writing-for-agents/agents/openai.yaml)
+
+#### `improve-codebase-architecture`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。优先结合近期提交热点、`GLOSSARY.md` 与 `docs/adr/` 扫描代码库，识别浅模块与架构摩擦并生成包含 Before/After 可视化对比图（Tailwind + Mermaid/SVG）的独立 HTML 报告；用户选定候选重构项后，依次调用 `grilling` 与 `domain-modeling` 深入推敲设计，并在需要探索替代接口时使用 `codebase-design` 的“设计两次”模式。
+- **依赖**：[`codebase-design`](skills/codebase-design)、[`grilling`](skills/grilling)、[`domain-modeling`](skills/domain-modeling)
+- **来源**：[`mattpocock/skills/skills/engineering/improve-codebase-architecture`](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`7abba51febbd2ba636a1b9198192ab673f650af2`](https://github.com/mattpocock/skills/commit/7abba51febbd2ba636a1b9198192ab673f650af2)（更新于 `2026-12-27`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/improve-codebase-architecture/SKILL.md)、[`HTML-REPORT.md`](skills/improve-codebase-architecture/HTML-REPORT.md)、[`agents/openai.yaml`](skills/improve-codebase-architecture/agents/openai.yaml)
+
+#### `diagnosing-bugs`
+
+- **用途**：面向疑难 Bug 与性能回退的六阶段排障纪律：1）先构造可自动化、快速、确定性的红绿复现反馈循环（必要时通过 `scripts/hitl-loop.template.sh` 驱动人工复现），全程脱敏；2）稳定复现并最小化场景；3）生成 3–5 个排序的可证伪假设；4）单变量定点调试/带标签日志插桩（性能问题先量化再二分）；5）在正确接缝补齐回归测试后修复；6）验证并彻底清理调试代码与临时产物。
+- **来源**：[`mattpocock/skills/skills/engineering/diagnosing-bugs`](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`f3fc5632f401156837ee3872f14fe33ccf1024ea`](https://github.com/mattpocock/skills/commit/f3fc5632f401156837ee3872f14fe33ccf1024ea)（更新于 `2026-10-07`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/diagnosing-bugs/SKILL.md)、[`scripts/hitl-loop.template.sh`](skills/diagnosing-bugs/scripts/hitl-loop.template.sh)、[`agents/openai.yaml`](skills/diagnosing-bugs/agents/openai.yaml)
 
 ## 新增与维护规范
 
