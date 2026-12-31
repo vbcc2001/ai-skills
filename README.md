@@ -35,11 +35,14 @@ setup-matt-pocock-skills (首次初始化：Issue Tracker / 领域文档约定)
   │                                    └─▶ code-review ─▶ retro (依赖 writing-for-agents)
   ├─▶ improve-codebase-architecture (依赖 codebase-design + grilling + domain-modeling)
   └─▶ diagnosing-bugs (独立排障闭环：构造复现循环 → 最小化 → 假设验证 → 回归测试)
+
+setup-superpowers (独立外部集成：按需为各 Coding Agent 安装/更新 obra/superpowers 并配置共存边界)
 ```
 
 | 名称 | 说明 | 来源 | 上游更新时间 | 同步时间 | 路径 |
 | --- | --- | --- | --- | --- | --- |
 | `setup-matt-pocock-skills` | 初始化仓库工程技能配置（Issue Tracker、分诊标签与领域文档布局） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（MIT） | 2026-12-19（[`6634aff`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)） | 2026-12-31 | [`skills/setup-matt-pocock-skills`](skills/setup-matt-pocock-skills) |
+| `setup-superpowers` | 不合并上游仓库，按当前环境探测并引导安装/更新 `obra/superpowers`，可选配置与 `ai-skills` 的共存优先级规则 | 自建（对接 [obra/superpowers](https://github.com/obra/superpowers) `v7.1.0`） | 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986d)） | 2026-12-31 | [`skills/setup-superpowers`](skills/setup-superpowers) |
 | `grilling` | 以设计树多轮问答的方式深度拷问方案、决策或想法，帮助用户压力测试思路并达成共识 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)（MIT） | 2026-12-27（[`5f1b898`](https://github.com/mattpocock/skills/commit/5f1b898d6bba14deb58e3055ae5333753333b245)） | 2026-12-31 | [`skills/grilling`](skills/grilling) |
 | `grill-with-docs` | 组合 `grilling` 与 `domain-modeling`，在深度拷问方案与设计的同时持续沉淀 ADR 和术语表文档 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs)（MIT） | 2026-08-15（[`447ca70`](https://github.com/mattpocock/skills/commit/447ca70872026d5b79d6073a546dac082117fed7)） | 2026-12-31 | [`skills/grill-with-docs`](skills/grill-with-docs) |
 | `domain-modeling` | 主动构建并打磨项目领域模型，在讨论设计时校准术语、维护 `GLOSSARY.md` 并谨慎沉淀架构决策记录（ADR） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling)（MIT） | 2026-12-23（[`9ea1c1c`](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280)） | 2026-12-31 | [`skills/domain-modeling`](skills/domain-modeling) |
@@ -63,6 +66,14 @@ setup-matt-pocock-skills (首次初始化：Issue Tracker / 领域文档约定)
 - **上游版本**：`main` 分支 [`6634aff3416b6cd9cc6ac825ab68349096ff35eb`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)（更新于 `2026-12-19`）
 - **同步时间**：`2026-12-31`
 - **包含文件**：[`SKILL.md`](skills/setup-matt-pocock-skills/SKILL.md)、[`domain.md`](skills/setup-matt-pocock-skills/domain.md)、[`issue-tracker-github.md`](skills/setup-matt-pocock-skills/issue-tracker-github.md)、[`issue-tracker-gitlab.md`](skills/setup-matt-pocock-skills/issue-tracker-gitlab.md)、[`issue-tracker-local.md`](skills/setup-matt-pocock-skills/issue-tracker-local.md)、[`triage-labels.md`](skills/setup-matt-pocock-skills/triage-labels.md)、[`agents/openai.yaml`](skills/setup-matt-pocock-skills/agents/openai.yaml)
+
+#### `setup-superpowers`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。在不合并上游仓库的前提下，探测当前机器已安装的 Coding Agent（覆盖 Claude Code、Antigravity、Cursor、Codex、Gemini CLI、Copilot CLI、OpenCode 等 16 个平台），引导执行或输出 `obra/superpowers` 官方安装/更新命令，并可按需在 `CLAUDE.md` / `AGENTS.md` 写入与 `ai-skills` 的共存优先级规则及完成安装验收。
+- **来源**：自建（安装命令核对自 [`obra/superpowers`](https://github.com/obra/superpowers) `v7.1.0`，MIT License）
+- **上游版本**：`v7.1.0` [`522986d`](https://github.com/obra/superpowers/commit/522986d)（更新于 `2026-12-12`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/setup-superpowers/SKILL.md)、[`references/platforms.md`](skills/setup-superpowers/references/platforms.md)、[`agents/openai.yaml`](skills/setup-superpowers/agents/openai.yaml)
 
 #### `grilling`
 

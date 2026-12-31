@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Superpowers"
+  short_description: "Install and configure obra/superpowers"
+policy:
+  allow_implicit_invocation: false
