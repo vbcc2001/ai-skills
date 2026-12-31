@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "description": "外部重型 AI Skills 声明清单（体积较大、自带运行时引擎或平台专属插件/Hooks，不直接拷贝源码入库，统一通过脚本与专用 setup Skill 按需同步安装）",
+  "skills": [
+    {
+      "id": "archify",
+      "name": "Archify",
+      "description": "将想法、Mermaid 草稿或代码仓库生成离线可交互、可编辑的 HTML 架构/流程/时序等 10 种图表与一页式解答，并附带 PR/MR 走查技能 archify-pr",
+      "repository": "https://github.com/tt-a1i/archify",
+      "website": "https://archify.si",
+      "license": "Apache-2.0",
+      "version": "v3.5.0",
+      "upstreamRef": "v3.5.0",
+      "upstreamCommit": "e34325a0509413d9e69b4c7a51ad7d79e6f28ab8",
+      "upstreamTreeSha": "773b39bc84f300ccfeed319abd138aac99f6ac64",
+      "upstreamUpdatedAt": "2026-12-27",
+      "recordedAt": "2026-12-31",
+      "setupSkill": "setup-archify",
+      "includedSkills": [
+        "archify",
+        "archify-pr"
+      ],
+      "supportedAgents": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "github-copilot",
+        "devin"
+      ],
+      "requirements": [
+        "Node.js >= 18"
+      ],
+      "install": {
+        "method": "skills-cli",
+        "source": "https://archify.si",
+        "fallbackSource": "tt-a1i/archify",
+        "copy": true,
+        "releaseAssetUrl": "https://github.com/tt-a1i/archify/releases/download/v3.5.0/archify.zip"
+      },
+      "verify": {
+        "command": "node <installed-archify-path>/bin/archify.mjs doctor",
+        "binaryRelativePath": "bin/archify.mjs",
+        "args": [
+          "doctor"
+        ]
+      },
+      "notes": "自带零运行时依赖 Node.js 渲染与 8 语言代码分析引擎（解压后 20+ MB，含预打包解析器），故采用清单管理而非直接入库；archify-pr 依赖同级或全局已安装的 archify。"
+    },
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "description": "完整的 AI 编程方法论与插件套件（含 15 个可组合技能与 Session Hooks）：覆盖头脑风暴、规格计划、TDD、子代理并行开发、系统排障、代码审查与交付前验证",
+      "repository": "https://github.com/obra/superpowers",
+      "license": "MIT",
+      "version": "v7.1.0",
+      "upstreamRef": "v7.1.0",
+      "upstreamCommit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "upstreamUpdatedAt": "2026-12-12",
+      "recordedAt": "2026-12-31",
+      "setupSkill": "setup-superpowers",
+      "includedSkills": [
+        "brainstorming",
+        "diagnosing-superpowers",
+        "dispatching-parallel-agents",
+        "executing-plans",
+        "finishing-a-development-branch",
+        "receiving-code-review",
+        "requesting-code-review",
+        "subagent-driven-development",
+        "systematic-debugging",
+        "test-driven-development",
+        "using-git-worktrees",
+        "using-superpowers",
+        "verification-before-completion",
+        "writing-plans",
+        "writing-skills"
+      ],
+      "supportedAgents": [
+        "claude-code",
+        "antigravity",
+        "codex",
+        "cursor",
+        "devin",
+        "gemini-cli",
+        "github-copilot",
+        "opencode"
+      ],
+      "requirements": [
+        "对应目标 Agent 的官方插件 / 扩展机制（无原生插件时可用 Node.js >= 18）"
+      ],
+      "install": {
+        "method": "plugin-per-harness",
+        "source": "https://github.com/obra/superpowers",
+        "fallbackSource": "obra/superpowers",
+        "harnessCommands": {
+          "claude-code": {
+            "type": "in-app",
+            "instructions": [
+              "/plugin install superpowers@claude-plugins-official",
+              "(或通过 Superpowers 市场: /plugin marketplace add obra/superpowers-marketplace && /plugin install superpowers@superpowers-marketplace)"
+            ]
+          },
+          "antigravity": {
+            "type": "cli",
+            "commands": [
+              ["agy", "plugin", "install", "https://github.com/obra/superpowers"]
+            ]
+          },
+          "codex": {
+            "type": "in-app",
+            "instructions": [
+              "Codex App: 侧边栏 Plugins → Coding → 点击 Superpowers 旁的 +",
+              "Codex CLI: 运行 /plugins → 搜索 superpowers → 选择 Install Plugin"
+            ]
+          },
+          "cursor": {
+            "type": "in-app",
+            "instructions": [
+              "/add-plugin superpowers"
+            ]
+          },
+          "devin": {
+            "type": "cli",
+            "commands": [
+              ["devin", "plugins", "install", "obra/superpowers"]
+            ]
+          },
+          "gemini-cli": {
+            "type": "cli",
+            "commands": [
+              ["gemini", "extensions", "install", "https://github.com/obra/superpowers"]
+            ]
+          },
+          "github-copilot": {
+            "type": "cli",
+            "commands": [
+              ["copilot", "plugin", "marketplace", "add", "obra/superpowers-marketplace"],
+              ["copilot", "plugin", "install", "superpowers@superpowers-marketplace"]
+            ]
+          },
+          "opencode": {
+            "type": "in-app",
+            "instructions": [
+              "让 OpenCode 读取并按 https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md 执行安装"
+            ]
+          }
+        }
+      },
+      "verify": {
+        "command": "在目标 Agent 插件列表确认 superpowers 已启用，并核对 using-superpowers 与 diagnosing-superpowers 等 15 个技能可见"
+      },
+      "notes": "包含 15 个联动技能与各 Agent 平台专属插件/Hooks，官方建议优先按各平台原生插件机制安装以自动启用 Hooks，故纳入外部重型清单管理。"
+    }
+  ]
+}

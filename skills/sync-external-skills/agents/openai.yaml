@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sync External Skills"
+  short_description: "Install and verify heavy external skills from external-skills.json"
+policy:
+  allow_implicit_invocation: false

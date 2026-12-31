@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set up Archify"
+  short_description: "Install and verify tt-a1i/archify (archify + archify-pr)"
+policy:
+  allow_implicit_invocation: false

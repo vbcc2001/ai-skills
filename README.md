@@ -15,18 +15,21 @@
 ```text
 ai-skills/
 ├── README.md
-└── skills/
+├── external-skills.json                 # 外部重型 Skills 声明清单（版本、来源、安装与校验规则）
+├── scripts/
+│   └── sync-external-skills.mjs         # 零依赖同步安装脚本（读取 external-skills.json）
+└── skills/                              # 轻量内置 Skills（直接入库）
     └── <skill-name>/
-        ├── SKILL.md          # 核心说明文档（包含触发条件、执行步骤与约束）
-        ├── agents/           # 可选：不同 Agent 平台的配置元数据
-        ├── scripts/          # 可选：配套的自动化脚本
-        ├── references/       # 可选：参考文档、模板或示例
-        └── assets/           # 可选：静态资源文件
+        ├── SKILL.md                     # 核心说明文档（包含触发条件、执行步骤与约束）
+        ├── agents/                      # 可选：不同 Agent 平台的配置元数据
+        ├── scripts/                     # 可选：配套的自动化脚本
+        ├── references/                  # 可选：参考文档、模板或示例
+        └── assets/                      # 可选：静态资源文件
 ```
 
-## Skills 清单
+## 内置 Skills 清单
 
-当前已收录一套完整的工程交付与复盘工作流（含全部前置依赖）：
+当前已收录一套完整的工程交付与复盘工作流（含全部前置依赖）以及外部重型技能调度工具：
 
 ```text
 setup-matt-pocock-skills (首次初始化：Issue Tracker / 领域文档约定)
@@ -36,13 +39,17 @@ setup-matt-pocock-skills (首次初始化：Issue Tracker / 领域文档约定)
   ├─▶ improve-codebase-architecture (依赖 codebase-design + grilling + domain-modeling)
   └─▶ diagnosing-bugs (独立排障闭环：构造复现循环 → 最小化 → 假设验证 → 回归测试)
 
-setup-superpowers (独立外部集成：按需为各 Coding Agent 安装/更新 obra/superpowers 并配置共存边界)
+sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
+  ├─▶ setup-superpowers (按需为各 Coding Agent 安装/更新 obra/superpowers 并配置共存边界)
+  └─▶ setup-archify (安装并校验 tt-a1i/archify：archify + archify-pr)
 ```
 
 | 名称 | 说明 | 来源 | 上游更新时间 | 同步时间 | 路径 |
 | --- | --- | --- | --- | --- | --- |
 | `setup-matt-pocock-skills` | 初始化仓库工程技能配置（Issue Tracker、分诊标签与领域文档布局） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（MIT） | 2026-12-19（[`6634aff`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)） | 2026-12-31 | [`skills/setup-matt-pocock-skills`](skills/setup-matt-pocock-skills) |
 | `setup-superpowers` | 不合并上游仓库，按当前环境探测并引导安装/更新 `obra/superpowers`，可选配置与 `ai-skills` 的共存优先级规则 | 自建（对接 [obra/superpowers](https://github.com/obra/superpowers) `v7.1.0`） | 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986d)） | 2026-12-31 | [`skills/setup-superpowers`](skills/setup-superpowers) |
+| `setup-archify` | 专用于安装与校验 `tt-a1i/archify`（`archify` + `archify-pr`）：含环境预检、目录冲突保护、安装与 `doctor` 自检 | 自建（对接 [tt-a1i/archify](https://github.com/tt-a1i/archify) `v3.5.0`） | 2026-12-27（[`e34325a`](https://github.com/tt-a1i/archify/commit/e34325a0509413d9e69b4c7a51ad7d79e6f28ab8)） | 2026-12-31 | [`skills/setup-archify`](skills/setup-archify) |
+| `sync-external-skills` | 读取 `external-skills.json`，优先派发专用安装 Skill（`setup-archify`、`setup-superpowers`）或通过脚本同步并校验外部重型 Skills | 本仓库自建 | 2026-12-31 | 2026-12-31 | [`skills/sync-external-skills`](skills/sync-external-skills) |
 | `grilling` | 以设计树多轮问答的方式深度拷问方案、决策或想法，帮助用户压力测试思路并达成共识 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)（MIT） | 2026-12-27（[`5f1b898`](https://github.com/mattpocock/skills/commit/5f1b898d6bba14deb58e3055ae5333753333b245)） | 2026-12-31 | [`skills/grilling`](skills/grilling) |
 | `grill-with-docs` | 组合 `grilling` 与 `domain-modeling`，在深度拷问方案与设计的同时持续沉淀 ADR 和术语表文档 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs)（MIT） | 2026-08-15（[`447ca70`](https://github.com/mattpocock/skills/commit/447ca70872026d5b79d6073a546dac082117fed7)） | 2026-12-31 | [`skills/grill-with-docs`](skills/grill-with-docs) |
 | `domain-modeling` | 主动构建并打磨项目领域模型，在讨论设计时校准术语、维护 `GLOSSARY.md` 并谨慎沉淀架构决策记录（ADR） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling)（MIT） | 2026-12-23（[`9ea1c1c`](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280)） | 2026-12-31 | [`skills/domain-modeling`](skills/domain-modeling) |
@@ -74,6 +81,23 @@ setup-superpowers (独立外部集成：按需为各 Coding Agent 安装/更新 
 - **上游版本**：`v7.1.0` [`522986d`](https://github.com/obra/superpowers/commit/522986d)（更新于 `2026-12-12`）
 - **同步时间**：`2026-12-31`
 - **包含文件**：[`SKILL.md`](skills/setup-superpowers/SKILL.md)、[`references/platforms.md`](skills/setup-superpowers/references/platforms.md)、[`agents/openai.yaml`](skills/setup-superpowers/agents/openai.yaml)
+
+#### `setup-archify`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。参考 `setup-superpowers` 风格设计的幂等安装与校验技能，专用于安装 [`tt-a1i/archify`](https://github.com/tt-a1i/archify)（核心 `archify` + 配套 `archify-pr`）：按顺序执行 `Node.js >= 18` 环境预检、范围与目标 Agent 确认、只读上游探测、目标目录冲突保护（绝不覆盖未托管文件）、主源/GitHub 备用源安装（网络异常最多重试一次）、强制 `doctor` 自检并输出明确 `PASS / FAIL / SKIPPED` 结果。可由 `sync-external-skills` 自动调度，也可独立运行。
+- **依赖文件**：[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)（在仓库外也可直接使用 `npx -y skills@latest` 独立运行）
+- **来源**：自建（对接 [`tt-a1i/archify`](https://github.com/tt-a1i/archify) `v3.5.0`，Apache-2.0 License）
+- **上游版本**：`v3.5.0` [`e34325a0509413d9e69b4c7a51ad7d79e6f28ab8`](https://github.com/tt-a1i/archify/commit/e34325a0509413d9e69b4c7a51ad7d79e6f28ab8)（更新于 `2026-12-27`）
+- **同步时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/setup-archify/SKILL.md)、[`agents/openai.yaml`](skills/setup-archify/agents/openai.yaml)
+
+#### `sync-external-skills`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。统一调度 [`external-skills.json`](external-skills.json) 中登记的外部重型 Skills：当条目声明了专用 `setupSkill`（如 `archify` → `setup-archify`、`superpowers` → `setup-superpowers`）时自动派发调用；其余条目走通用 [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 安装与校验流程。
+- **依赖**：[`setup-archify`](skills/setup-archify)、[`setup-superpowers`](skills/setup-superpowers)、[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)
+- **来源**：本仓库自建
+- **更新时间**：`2026-12-31`
+- **包含文件**：[`SKILL.md`](skills/sync-external-skills/SKILL.md)、[`agents/openai.yaml`](skills/sync-external-skills/agents/openai.yaml)
 
 #### `grilling`
 
@@ -187,9 +211,46 @@ setup-superpowers (独立外部集成：按需为各 Coding Agent 安装/更新 
 - **同步时间**：`2026-12-31`
 - **包含文件**：[`SKILL.md`](skills/diagnosing-bugs/SKILL.md)、[`scripts/hitl-loop.template.sh`](skills/diagnosing-bugs/scripts/hitl-loop.template.sh)、[`agents/openai.yaml`](skills/diagnosing-bugs/agents/openai.yaml)
 
+## 外部重型 Skills（清单管理）
+
+对于体积较大、自带完整运行时引擎或依赖平台原生插件 / Hooks 的技能（不适合直接拷贝源码入库，避免仓库膨胀与功能缺失），统一登记在 [`external-skills.json`](external-skills.json)，通过 [`sync-external-skills`](skills/sync-external-skills)（优先派发各条目对应的专用 `setup-*` Skill）或 [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 按需同步安装。
+
+| 清单 ID | 包含技能 | 专用安装 Skill | 说明 | 来源 / 协议 | 版本与上游更新时间 | 记录时间 | 环境要求 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `archify` | `archify`、`archify-pr` | [`setup-archify`](skills/setup-archify) | 将想法、Mermaid 草稿或代码仓库生成离线可交互、可编辑的 10 种 HTML 图表与一页式解答，附带 PR/MR 走查技能 | [tt-a1i/archify](https://github.com/tt-a1i/archify)（Apache-2.0） | [`v3.5.0`](https://github.com/tt-a1i/archify/releases/tag/v3.5.0) / 2026-12-27（[`e34325a`](https://github.com/tt-a1i/archify/commit/e34325a0509413d9e69b4c7a51ad7d79e6f28ab8)） | 2026-12-31 | Node.js >= 18 |
+| `superpowers` | 15 个方法论技能（`brainstorming`、`writing-plans`、`test-driven-development`、`systematic-debugging`、`subagent-driven-development` 等） | [`setup-superpowers`](skills/setup-superpowers) | 完整的 AI 编程方法论与多平台插件套件（含 Session Hooks），覆盖需求澄清、计划、TDD、子代理并行开发、排障与代码审查 | [obra/superpowers](https://github.com/obra/superpowers)（MIT） | [`v7.1.0`](https://github.com/obra/superpowers/releases/tag/v7.1.0) / 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986dabe61efd8bee711a6ffe30df679cf6195)） | 2026-12-31 | 目标 Agent 插件 / 扩展机制 |
+
+### 同步安装与校验用法
+
+```bash
+# 1. 查看清单中的所有外部重型 Skills
+node scripts/sync-external-skills.mjs --list
+
+# 2. Archify：预演 / 安装到指定 Agent 全局目录（支持重复传多个 --agent）
+node scripts/sync-external-skills.mjs --skill archify --agent claude-code --global --dry-run
+node scripts/sync-external-skills.mjs --skill archify --agent claude-code --agent codex --global --yes
+
+# 3. Archify：主源超时时切换 GitHub 备用源，或按项目目录安装（去掉 --global）
+node scripts/sync-external-skills.mjs --skill archify --source github --agent claude-code --global --yes
+node scripts/sync-external-skills.mjs --skill archify --agent cursor --cwd /path/to/your-project --yes
+
+# 4. Archify：安装后按实际路径执行健康检查
+node <installed-archify-path>/bin/archify.mjs doctor
+
+# 5. Superpowers：查看各 Agent 原生插件安装方式，或指定 CLI 型 Agent 预演 / 安装
+node scripts/sync-external-skills.mjs --skill superpowers
+node scripts/sync-external-skills.mjs --skill superpowers --agent antigravity --dry-run
+node scripts/sync-external-skills.mjs --skill superpowers --agent claude-code
+```
+
+> **说明**：
+> - `archify-pr` 依赖同级目录或全局已安装的 `archify`，同步脚本会默认将两者一并安装到同一目标位置。
+> - `superpowers` 建议优先通过各 Agent 的原生插件机制安装（详细 16 平台命令见 [`skills/setup-superpowers/references/platforms.md`](skills/setup-superpowers/references/platforms.md)），以确保 `using-superpowers` 等 Session Hooks 正常工作。
+
 ## 新增与维护规范
 
-1. **按场景拆分**：保持每个 Skill 职责单一、目标明确，避免将过多不相关流程混在一起。
-2. **编写 `SKILL.md`**：清晰描述适用场景（何时触发）、标准执行流程、注意事项以及输出要求。
-3. **同步更新索引**：新增或调整 Skill 后，及时更新本 README 中的 **Skills 清单**（注明来源、协议、上游更新时间与本地同步时间）。
-4. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。
+1. **分级收纳**：纯提示词、规范文档或轻量脚本类 Skill 直接入库到 `skills/<skill-name>/`；自带大型运行时引擎、预打包产物或平台原生插件/Hooks 的重型 Skill 登记到 [`external-skills.json`](external-skills.json) 并通过 [`sync-external-skills`](skills/sync-external-skills) / [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 同步。
+2. **按场景拆分**：保持每个 Skill 职责单一、目标明确，避免将过多不相关流程混在一起。
+3. **编写 `SKILL.md`**：清晰描述适用场景（何时触发）、标准执行流程、注意事项以及输出要求。
+4. **同步更新索引**：新增或调整 Skill 后，及时更新本 README 中的清单表格与详细说明（注明来源、协议、上游更新时间与本地同步/记录时间）。
+5. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。
