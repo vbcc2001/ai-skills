@@ -14,10 +14,15 @@
 
 ```text
 ai-skills/
+├── .github/workflows/ci.yml             # GitHub Actions CI（Linux/Windows × Node 20/22 校验与测试）
 ├── README.md
 ├── external-skills.json                 # 外部重型 Skills 声明清单（版本、来源、安装与校验规则）
 ├── scripts/
-│   └── sync-external-skills.mjs         # 零依赖同步安装脚本（读取 external-skills.json）
+│   ├── lib/agents.mjs                   # 共享 Agent 别名与各平台技能目录映射
+│   ├── install-skills.mjs               # 零依赖内置 Skills 安装/软链脚本（支持冲突保护与预览）
+│   ├── sync-external-skills.mjs         # 零依赖外部重型 Skills 同步与校验脚本
+│   └── validate-repo.mjs                # 零依赖仓库静态校验脚本（元数据、清单、链接一致性）
+├── tests/                               # 基于 node:test 的脚本与仓库校验单元测试
 └── skills/                              # 轻量内置 Skills（直接入库）
     └── <skill-name>/
         ├── SKILL.md                     # 核心说明文档（包含触发条件、执行步骤与约束）
@@ -26,6 +31,29 @@ ai-skills/
         ├── references/                  # 可选：参考文档、模板或示例
         └── assets/                      # 可选：静态资源文件
 ```
+
+## 快速开始
+
+环境要求：`Node.js >= 18`（所有脚本均零第三方依赖）。
+
+```bash
+# 1. 一键安装（或软链）内置 17 个 Skills 到指定 Coding Agent（支持 claude / agy / codex / cursor 等别名）
+node scripts/install-skills.mjs --list
+node scripts/install-skills.mjs --agent claude-code --global --dry-run
+node scripts/install-skills.mjs --agent claude-code --agent antigravity --global --copy
+# 开发调试时也可用软链模式（--link）或仅安装到指定项目（--cwd）并按需筛选（--only / --exclude）
+node scripts/install-skills.mjs --agent cursor --cwd /path/to/your-project --link --exclude setup-archify
+
+# 2. 按需同步外部重型 Skills（Archify、Superpowers）
+node scripts/sync-external-skills.mjs --list
+node scripts/sync-external-skills.mjs --skill archify --agent claude-code --global --yes
+node scripts/sync-external-skills.mjs --skill superpowers --agent agy --dry-run
+
+# 3. 校验仓库元数据/清单/链接一致性并运行单元测试
+node scripts/validate-repo.mjs && node --test tests/*.test.mjs
+```
+
+> **安全说明**：[`scripts/install-skills.mjs`](scripts/install-skills.mjs) 在复制时会写入 `.ai-skills-managed.json` 托管标记；如目标目录已存在未受管理的同名目录，默认直接拦截并报 `CONFLICT` 而不覆盖（除非显式传入 `--force`）。
 
 ## 内置 Skills 清单
 
@@ -69,6 +97,7 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 #### `setup-matt-pocock-skills`
 
 - **用途**：首次在仓库中启用工程类技能前运行的配置技能（`disable-model-invocation: true`）。探测仓库现状并与用户确认后，生成 `docs/agents/issue-tracker.md`、`docs/agents/domain.md`（以及启用 `triage` 时的 `docs/agents/triage-labels.md`），并在 `CLAUDE.md` 或 `AGENTS.md` 中写入 `## Agent skills` 导航块。
+- **说明**：上游模板文件（`issue-tracker-*.md`）中保留了可选扩展 `/triage` 与 `/wayfinder` 的段落；本仓库暂未收录这两个技能，初始化流程会在检测到未安装 `triage` 时自动跳过对应分诊标签配置。
 - **来源**：[`mattpocock/skills/skills/engineering/setup-matt-pocock-skills`](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（作者：Matt Pocock，协议：MIT License）
 - **上游版本**：`main` 分支 [`6634aff3416b6cd9cc6ac825ab68349096ff35eb`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)（更新于 `2026-12-19`）
 - **同步时间**：`2026-12-31`
@@ -224,28 +253,28 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 ### 同步安装与校验用法
 
 ```bash
-# 1. 查看清单中的所有外部重型 Skills
+# 1. 查看清单中的所有外部重型 Skills（直接无参运行默认仅输出帮助，防止误触安装）
 node scripts/sync-external-skills.mjs --list
 
-# 2. Archify：预演 / 安装到指定 Agent 全局目录（支持重复传多个 --agent）
+# 2. Archify：预演 / 安装到指定 Agent 全局目录（支持重复传多个 --agent 及 claude/agy/droid 等短别名，安装后自动跑版本比对与 doctor）
 node scripts/sync-external-skills.mjs --skill archify --agent claude-code --global --dry-run
-node scripts/sync-external-skills.mjs --skill archify --agent claude-code --agent codex --global --yes
+node scripts/sync-external-skills.mjs --skill archify --agent claude --agent codex --global --yes
 
 # 3. Archify：主源超时时切换 GitHub 备用源，或按项目目录安装（去掉 --global）
 node scripts/sync-external-skills.mjs --skill archify --source github --agent claude-code --global --yes
 node scripts/sync-external-skills.mjs --skill archify --agent cursor --cwd /path/to/your-project --yes
 
-# 4. Archify：安装后按实际路径执行健康检查
-node <installed-archify-path>/bin/archify.mjs doctor
+# 4. Archify：单独复查已安装版本与 doctor 健康状态（不重新下载）
+node scripts/sync-external-skills.mjs --skill archify --agent claude-code --global --verify
 
 # 5. Superpowers：查看各 Agent 原生插件安装方式，或指定 CLI 型 Agent 预演 / 安装
 node scripts/sync-external-skills.mjs --skill superpowers
-node scripts/sync-external-skills.mjs --skill superpowers --agent antigravity --dry-run
+node scripts/sync-external-skills.mjs --skill superpowers --agent agy --dry-run
 node scripts/sync-external-skills.mjs --skill superpowers --agent claude-code
 ```
 
 > **说明**：
-> - `archify-pr` 依赖同级目录或全局已安装的 `archify`，同步脚本会默认将两者一并安装到同一目标位置。
+> - `archify-pr` 依赖同级目录或全局已安装的 `archify`，同步脚本会默认将两者一并安装到同一目标位置，并在安装后自动校验伴生技能与 `skill-release.json` 版本。
 > - `superpowers` 建议优先通过各 Agent 的原生插件机制安装（详细 16 平台命令见 [`skills/setup-superpowers/references/platforms.md`](skills/setup-superpowers/references/platforms.md)），以确保 `using-superpowers` 等 Session Hooks 正常工作。
 
 ## 新增与维护规范
@@ -254,4 +283,5 @@ node scripts/sync-external-skills.mjs --skill superpowers --agent claude-code
 2. **按场景拆分**：保持每个 Skill 职责单一、目标明确，避免将过多不相关流程混在一起。
 3. **编写 `SKILL.md`**：清晰描述适用场景（何时触发）、标准执行流程、注意事项以及输出要求。
 4. **同步更新索引**：新增或调整 Skill 后，及时更新本 README 中的清单表格与详细说明（注明来源、协议、上游更新时间与本地同步/记录时间）。
-5. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。
+5. **提交前自动校验**：执行 `node scripts/validate-repo.mjs && node --test tests/*.test.mjs` 确保元数据、外部清单、相对链接与脚本测试全部通过（GitHub Actions CI 会在 PR/Push 时自动复核）。
+6. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。

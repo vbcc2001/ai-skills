@@ -57,15 +57,16 @@ node scripts/sync-external-skills.mjs \
   --yes
 ```
 
+- 如需一次性同步清单全部条目，显式传 `--all`（无参数运行脚本默认仅打印帮助，不会误触发安装）。
 - 如主安装源超时或不可达，改用 `--source github` 重试一次：
   ```bash
   node scripts/sync-external-skills.mjs --skill <id> --source github --agent <agent> [--global | --cwd <dir>] --yes
   ```
-- 如需先探测上游可用技能列表，可运行 `--discover`。
+- 如需先探测上游可用技能列表，可运行 `--discover`；如仅复查已安装技能状态，可运行 `--verify`。
 
 ### 5. 通用流程：安装后校验与汇总汇报
 
-如果清单条目定义了 `verify` 命令，按实际安装路径执行校验。最后汇总每个目标条目的：
+对于 `skills-cli` 类条目，脚本默认会在安装后自动比对 `skill-release.json` 版本并运行清单中 `verify` 定义的校验脚本（如 `doctor`）；如未定位到自定义路径，再按实际路径手动执行校验命令。最后汇总每个目标条目的：
 - 技能名称、版本号与安装路径
 - 校验命令的真实执行结果（`PASS` / `FAIL` / `SKIPPED`）
 - 失败或跳过项的原样报错信息与后续建议
