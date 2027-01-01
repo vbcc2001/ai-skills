@@ -50,7 +50,7 @@ node scripts/sync-external-skills.mjs --skill archify --agent claude-code --glob
 node scripts/sync-external-skills.mjs --skill superpowers --agent agy --dry-run
 
 # 3. 校验仓库元数据/清单/链接一致性并运行单元测试
-node scripts/validate-repo.mjs && node --test tests/*.test.mjs
+node scripts/validate-repo.mjs && node --test
 ```
 
 > **安全说明**：[`scripts/install-skills.mjs`](scripts/install-skills.mjs) 在复制时会写入 `.ai-skills-managed.json` 托管标记；如目标目录已存在未受管理的同名目录，默认直接拦截并报 `CONFLICT` 而不覆盖（除非显式传入 `--force`）。
@@ -283,5 +283,5 @@ node scripts/sync-external-skills.mjs --skill superpowers --agent claude-code
 2. **按场景拆分**：保持每个 Skill 职责单一、目标明确，避免将过多不相关流程混在一起。
 3. **编写 `SKILL.md`**：清晰描述适用场景（何时触发）、标准执行流程、注意事项以及输出要求。
 4. **同步更新索引**：新增或调整 Skill 后，及时更新本 README 中的清单表格与详细说明（注明来源、协议、上游更新时间与本地同步/记录时间）。
-5. **提交前自动校验**：执行 `node scripts/validate-repo.mjs && node --test tests/*.test.mjs` 确保元数据、外部清单、相对链接与脚本测试全部通过（GitHub Actions CI 会在 PR/Push 时自动复核）。
+5. **提交前自动校验**：执行 `node scripts/validate-repo.mjs && node --test` 确保元数据、外部清单、相对链接与脚本测试全部通过（GitHub Actions CI 会在 PR/Push 时自动复核）。
 6. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。

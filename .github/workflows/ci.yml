@@ -28,4 +28,4 @@ jobs:
         run: node scripts/validate-repo.mjs
 
       - name: Run script unit tests
-        run: node --test tests/*.test.mjs
+        run: node --test
