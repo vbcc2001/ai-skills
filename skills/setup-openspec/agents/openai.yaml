@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set up OpenSpec"
+  short_description: "Install, initialize, and verify Fission-AI/OpenSpec"
+policy:
+  allow_implicit_invocation: false

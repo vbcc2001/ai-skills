@@ -17,12 +17,25 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SCRIPT_PATH = path.join(REPO_ROOT, 'scripts', 'install-skills.mjs');
 
-test('discoverBuiltinSkills discovers all repo skills', () => {
+test('discoverBuiltinSkills discovers all repo skills including folded YAML descriptions', () => {
   const skills = discoverBuiltinSkills();
-  assert.ok(skills.length >= 17);
+  assert.ok(skills.length >= 25);
   const grilling = skills.find((s) => s.name === 'grilling');
   assert.ok(grilling);
   assert.equal(grilling.explicitOnly, false);
+
+  const ponytail = skills.find((s) => s.name === 'ponytail');
+  assert.ok(ponytail);
+  assert.equal(ponytail.explicitOnly, false);
+  assert.match(ponytail.description, /Lazy senior dev mode/);
+
+  const council = skills.find((s) => s.name === 'council');
+  assert.ok(council);
+  assert.equal(council.explicitOnly, false);
+
+  const wayfinder = skills.find((s) => s.name === 'wayfinder');
+  assert.ok(wayfinder);
+  assert.equal(wayfinder.explicitOnly, true);
 
   const setupArchify = skills.find((s) => s.name === 'setup-archify');
   assert.ok(setupArchify);

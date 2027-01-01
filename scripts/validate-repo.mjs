@@ -18,12 +18,23 @@ function parseFrontmatter(markdown) {
     return null;
   }
   const fields = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const kv = trimmed.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+  const lines = match[1].split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (!line.trim() || line.trim().startsWith('#') || /^\s/.test(line)) continue;
+    const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
     if (!kv) continue;
+    const key = kv[1];
     let val = kv[2].trim();
+    if (val === '>' || val === '|') {
+      const blockLines = [];
+      while (i + 1 < lines.length && (/^\s+/.test(lines[i + 1]) || lines[i + 1].trim() === '')) {
+        i += 1;
+        blockLines.push(lines[i].trim());
+      }
+      fields[key] = blockLines.filter(Boolean).join(val === '>' ? ' ' : '\n');
+      continue;
+    }
     if (
       (val.startsWith('"') && val.endsWith('"')) ||
       (val.startsWith("'") && val.endsWith("'"))
@@ -31,11 +42,11 @@ function parseFrontmatter(markdown) {
       val = val.slice(1, -1);
     }
     if (val === 'true') {
-      fields[kv[1]] = true;
+      fields[key] = true;
     } else if (val === 'false') {
-      fields[kv[1]] = false;
+      fields[key] = false;
     } else {
-      fields[kv[1]] = val;
+      fields[key] = val;
     }
   }
   return fields;

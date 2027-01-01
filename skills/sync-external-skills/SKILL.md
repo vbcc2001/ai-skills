@@ -6,48 +6,50 @@ disable-model-invocation: true
 
 # Sync External Skills
 
-按仓库根目录的 `external-skills.json` 清单，统一调度、同步安装并校验外部重型 AI Skills。
+Coordinate, install, and verify heavy external AI skills declared in the repository root's `external-skills.json` manifest.
 
-## 已接入的专用安装 Skill
+## Dedicated Setup Skills
 
-当清单条目声明了 `setupSkill` 时，优先按对应的专用安装 Skill 流程执行（保证平台特例、目录冲突检查与健康自检完整执行）：
+When a manifest entry defines `setupSkill`, follow that dedicated setup skill first so platform caveats, conflict checks, and health verification run cleanly:
 
-- `archify`（`tt-a1i/archify`，含 `archify` 与 `archify-pr`）→ [`skills/setup-archify/SKILL.md`](../setup-archify/SKILL.md)
-- `superpowers`（`obra/superpowers`，含 15 个方法论技能与 Hooks）→ [`skills/setup-superpowers/SKILL.md`](../setup-superpowers/SKILL.md)
+- `archify` (`tt-a1i/archify`: `archify` + `archify-pr`) → [`skills/setup-archify/SKILL.md`](../setup-archify/SKILL.md)
+- `superpowers` (`obra/superpowers`: 15 workflow skills + platform hooks) → [`skills/setup-superpowers/SKILL.md`](../setup-superpowers/SKILL.md)
+- `openspec` (`Fission-AI/OpenSpec`: delta-spec CLI + workflow skills) → [`skills/setup-openspec/SKILL.md`](../setup-openspec/SKILL.md)
+- `graphify` (`Graphify-Labs/graphify`: local AST codebase knowledge graph CLI + skill) → [`skills/setup-graphify/SKILL.md`](../setup-graphify/SKILL.md)
 
-## 执行步骤
+## Process
 
-### 1. 读取清单并确定同步目标
+### 1. List manifest entries and confirm targets
 
-运行以下命令列出当前清单中登记的全部外部技能：
+Run the following command to list every external skill in the manifest:
 
 ```bash
 node scripts/sync-external-skills.mjs --list
 ```
 
-如果用户未指明要同步哪一个，展示清单内容并确认目标条目（默认可逐一同步清单中的所有条目）。
+If the user did not specify which entry to sync, display the manifest list and confirm the target entry (or entries) before taking action.
 
-### 2. 优先按专用 `setupSkill` 流程执行
+### 2. Follow dedicated `setupSkill` when defined
 
-对每个选定的清单条目，检查 `external-skills.json` 中是否配置了 `setupSkill`：
+For each selected manifest entry, check whether `setupSkill` is set in `external-skills.json`:
 
-- **存在 `setupSkill` 时**（例如 `archify` → `setup-archify`、`superpowers` → `setup-superpowers`）：
-  - 注意：各 `setup-*` 技能均声明了 `disable-model-invocation: true`，不能依赖 Skill 工具由模型直接调起。
-  - **在 `ai-skills` 仓库内**（存在 `skills/<setupSkill>/SKILL.md`）：直接读取 `skills/<setupSkill>/SKILL.md` 并完整遵循其步骤（含环境预检、安装范围确认、目录冲突保护、安装与校验）。
-  - **在仓库外独立运行**（无法读取同级目录文件）：提示用户直接手动调用 `/<setupSkill>`，或经确认后回退执行下方通用脚本流程（步骤 3–5）。
-  - 若同步多个条目，逐个完成并保留各自的安装与校验结果。
-- **不存在 `setupSkill` 时**：执行下面的通用安装流程（步骤 3–5）。
+- **When `setupSkill` is defined** (e.g. `archify` → `setup-archify`, `superpowers` → `setup-superpowers`, `openspec` → `setup-openspec`, `graphify` → `setup-graphify`):
+  - Note: all `setup-*` skills declare `disable-model-invocation: true`, so do not rely on invoking them via the Skill tool.
+  - **Inside `ai-skills`** (when `skills/<setupSkill>/SKILL.md` is readable): read `skills/<setupSkill>/SKILL.md` directly and follow every step (environment pre-flight, scope/agent confirmation, conflict protection, install, and verification).
+  - **Standalone outside `ai-skills`** (when sibling skill files are not accessible): instruct the user to invoke `/<setupSkill>` manually, or fall back to the generic script flow (Steps 3–5) after confirmation.
+  - When syncing multiple entries, run them sequentially and preserve each entry's install and verification status.
+- **When `setupSkill` is not defined**: run the generic flow below (Steps 3–5).
 
-### 3. 通用流程：安装前确认范围与目标 Agent
+### 3. Generic flow: confirm scope and target agents
 
-在执行实际安装前，先向用户确认以下两项（若用户已在指令中明确，直接沿用）：
+Before writing files, confirm two items with the user (reuse values if already provided):
 
-1. **安装范围**：全局安装（`--global`）还是仅安装到指定项目目录（`--cwd <dir>`）。
-2. **目标 Agent**：从清单的 `supportedAgents` 中选择（如 `claude-code`、`codex`、`cursor`、`opencode`、`github-copilot`、`devin`）。
+1. **Scope**: global (`--global`) or project-local (`--cwd <dir>`).
+2. **Target agent(s)**: choose from the entry's `supportedAgents` (short CLI aliases such as `claude`, `agy`, `copilot`, `gemini`, `droid` are accepted).
 
-在执行写入前，先检查目标 Agent 的技能目录下是否已存在同名技能或未受管理的自定义文件；如存在冲突，先告知用户再决定是否覆盖。可先用 `--dry-run` 展示即将执行的精确命令。
+Inspect target agent skill directories for conflicting or unmanaged custom folders before writing. Preview exact commands with `--dry-run` first when helpful.
 
-### 4. 通用流程：执行同步安装
+### 4. Generic flow: sync and install
 
 ```bash
 node scripts/sync-external-skills.mjs \
@@ -57,23 +59,25 @@ node scripts/sync-external-skills.mjs \
   --yes
 ```
 
-- 如需一次性同步清单全部条目，显式传 `--all`（无参数运行脚本默认仅打印帮助，不会误触发安装）。
-- 如主安装源超时或不可达，改用 `--source github` 重试一次：
+- Pass `--all` explicitly to sync every manifest entry (running the script with no action flags prints help only to prevent accidental installs).
+- If the primary source times out or is unreachable, retry once with `--source github`:
   ```bash
   node scripts/sync-external-skills.mjs --skill <id> --source github --agent <agent> [--global | --cwd <dir>] --yes
   ```
-- 如需先探测上游可用技能列表，可运行 `--discover`；如仅复查已安装技能状态，可运行 `--verify`。
+- Use `--discover` to probe upstream skills without installing, or `--verify` to re-check an existing installation without reinstalling.
 
-### 5. 通用流程：安装后校验与汇总汇报
+### 5. Generic flow: verify and report
 
-对于 `skills-cli` 类条目，脚本默认会在安装后自动比对 `skill-release.json` 版本并运行清单中 `verify` 定义的校验脚本（如 `doctor`）；如未定位到自定义路径，再按实际路径手动执行校验命令。最后汇总每个目标条目的：
-- 技能名称、版本号与安装路径
-- 校验命令的真实执行结果（`PASS` / `FAIL` / `SKIPPED`）
-- 失败或跳过项的原样报错信息与后续建议
+For `skills-cli` entries, the script automatically compares `skill-release.json` against `external-skills.json` and runs the manifest's `verify` command (such as `doctor`) after installation; if a custom path was skipped, run the verify command manually. End with a concise summary per target:
 
-## 新增外部技能到清单的约定
+- Skill name, version, and installed path
+- Actual verification status (`PASS` / `FAIL` / `SKIPPED`)
+- Exact error output and next steps for any failed or skipped item
 
-当未来需要纳入新的外部重型 Skill 时：
-1. 在 `external-skills.json` 中追加条目，完整记录 `id`、`repository`、`license`、`version`、`upstreamCommit`、`upstreamUpdatedAt`、`recordedAt`、`includedSkills`、`install` 和 `verify`。
-2. 如该外部技能存在特定的冲突检查、平台差异或自检步骤，参考 `setup-archify` 新增对应的 `skills/setup-<id>/SKILL.md`，并在 `external-skills.json` 中登记 `"setupSkill": "setup-<id>"`，同时更新本文件顶部的 **已接入的专用安装 Skill** 列表。
-3. 同步更新仓库根目录 `README.md` 中的清单表格与说明。
+## Convention for Adding New External Skills
+
+When registering a new heavy external skill:
+
+1. Append an entry to `external-skills.json` with `id`, `repository`, `license`, `version`, `upstreamCommit`, `upstreamUpdatedAt`, `recordedAt`, `includedSkills`, `install`, and `verify`.
+2. If the tool has platform caveats, security boundaries, or custom verification steps, create `skills/setup-<id>/SKILL.md` (with `agents/openai.yaml`), set `"setupSkill": "setup-<id>"` in `external-skills.json`, and add it to the **Dedicated Setup Skills** list above.
+3. Update the root `README.md` tables and run `node scripts/validate-repo.mjs && node --test`.

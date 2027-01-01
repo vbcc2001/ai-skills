@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set up Graphify"
+  short_description: "Install and verify Graphify-Labs/graphify knowledge graph skill"
+policy:
+  allow_implicit_invocation: false

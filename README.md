@@ -14,7 +14,7 @@
 
 ```text
 ai-skills/
-├── .github/workflows/ci.yml             # GitHub Actions CI（Linux/Windows × Node 20/22 校验与测试）
+├── .github/workflows/ci.yml             # GitHub Actions CI（Linux/Windows × Node 20/22/24 校验与测试）
 ├── README.md
 ├── external-skills.json                 # 外部重型 Skills 声明清单（版本、来源、安装与校验规则）
 ├── scripts/
@@ -37,17 +37,18 @@ ai-skills/
 环境要求：`Node.js >= 18`（所有脚本均零第三方依赖）。
 
 ```bash
-# 1. 一键安装（或软链）内置 17 个 Skills 到指定 Coding Agent（支持 claude / agy / codex / cursor 等别名）
+# 1. 一键安装（或软链）内置 25 个 Skills 到指定 Coding Agent（支持 claude / agy / codex / cursor 等别名）
 node scripts/install-skills.mjs --list
 node scripts/install-skills.mjs --agent claude-code --global --dry-run
 node scripts/install-skills.mjs --agent claude-code --agent antigravity --global --copy
 # 开发调试时也可用软链模式（--link）或仅安装到指定项目（--cwd）并按需筛选（--only / --exclude）
 node scripts/install-skills.mjs --agent cursor --cwd /path/to/your-project --link --exclude setup-archify
 
-# 2. 按需同步外部重型 Skills（Archify、Superpowers）
+# 2. 按需同步外部重型 Skills（Archify、Superpowers、OpenSpec、Graphify）
 node scripts/sync-external-skills.mjs --list
 node scripts/sync-external-skills.mjs --skill archify --agent claude-code --global --yes
 node scripts/sync-external-skills.mjs --skill superpowers --agent agy --dry-run
+node scripts/sync-external-skills.mjs --skill graphify --agent claude-code --dry-run
 
 # 3. 校验仓库元数据/清单/链接一致性并运行单元测试
 node scripts/validate-repo.mjs && node --test
@@ -57,19 +58,27 @@ node scripts/validate-repo.mjs && node --test
 
 ## 内置 Skills 清单
 
-当前已收录一套完整的工程交付与复盘工作流（含全部前置依赖）以及外部重型技能调度工具：
+当前已收录一套完整的工程交付、Issue 分诊、大型任务探路、决策对抗与反过度设计工作流（含全部前置依赖）以及外部重型技能调度工具（共 25 个）：
 
 ```text
-setup-matt-pocock-skills (首次初始化：Issue Tracker / 领域文档约定)
+setup-matt-pocock-skills (首次初始化：Issue Tracker / 分诊标签 / 领域文档约定)
   ├─▶ grill-with-docs (依赖 grilling + domain-modeling)
   │     └─▶ to-spec ─▶ to-tickets ─▶ implement (依赖 tdd → codebase-design，以及 code-review)
   │                                    └─▶ code-review ─▶ retro (依赖 writing-for-agents)
+  ├─▶ triage (Issue / 外部 PR 分诊状态机，必要时调用 grilling + domain-modeling)
+  ├─▶ wayfinder (跨会话大型任务决策地图，调度 research / prototype / grilling + domain-modeling)
   ├─▶ improve-codebase-architecture (依赖 codebase-design + grilling + domain-modeling)
   └─▶ diagnosing-bugs (独立排障闭环：构造复现循环 → 最小化 → 假设验证 → 回归测试)
 
+正交设计护栏（可随时独立启用）
+  ├─▶ ponytail (YAGNI 与最小完整改动护栏：lite / full / ultra)
+  └─▶ council (高风险/模糊权衡的四声部独立对抗决策：Architect + Skeptic / Pragmatist / Critic)
+
 sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
   ├─▶ setup-superpowers (按需为各 Coding Agent 安装/更新 obra/superpowers 并配置共存边界)
-  └─▶ setup-archify (安装并校验 tt-a1i/archify：archify + archify-pr)
+  ├─▶ setup-archify (安装并校验 tt-a1i/archify：archify + archify-pr)
+  ├─▶ setup-openspec (安装并初始化 Fission-AI/OpenSpec 存量库增量规范工作流)
+  └─▶ setup-graphify (安装并注册 Graphify-Labs/graphify 本地 AST 代码知识图谱技能)
 ```
 
 | 名称 | 说明 | 来源 | 上游更新时间 | 同步时间 | 路径 |
@@ -77,10 +86,18 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 | `setup-matt-pocock-skills` | 初始化仓库工程技能配置（Issue Tracker、分诊标签与领域文档布局） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（MIT） | 2026-12-19（[`6634aff`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)） | 2026-12-31 | [`skills/setup-matt-pocock-skills`](skills/setup-matt-pocock-skills) |
 | `setup-superpowers` | 不合并上游仓库，按当前环境探测并引导安装/更新 `obra/superpowers`，可选配置与 `ai-skills` 的共存优先级规则 | 自建（对接 [obra/superpowers](https://github.com/obra/superpowers) `v7.1.0`） | 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986dabe61efd8bee711a6ffe30df679cf6195)） | 2026-12-31 | [`skills/setup-superpowers`](skills/setup-superpowers) |
 | `setup-archify` | 专用于安装与校验 `tt-a1i/archify`（`archify` + `archify-pr`）：含环境预检、目录冲突保护、安装与 `doctor` 自检 | 自建（对接 [tt-a1i/archify](https://github.com/tt-a1i/archify) `v3.5.0`） | 2026-12-27（[`e34325a`](https://github.com/tt-a1i/archify/commit/e34325a0509413d9e69b4c7a51ad7d79e6f28ab8)） | 2026-12-31 | [`skills/setup-archify`](skills/setup-archify) |
-| `sync-external-skills` | 读取 `external-skills.json`，优先派发专用安装 Skill（`setup-archify`、`setup-superpowers`）或通过脚本同步并校验外部重型 Skills | 本仓库自建 | 2026-12-31 | 2026-12-31 | [`skills/sync-external-skills`](skills/sync-external-skills) |
+| `setup-openspec` | 专用于安装、初始化并校验 `Fission-AI/OpenSpec` 增量规范工作流（支持默认/扩展 Profile 与共存边界建议） | 自建（对接 [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) `v2.5.0`） | 2026-12-29（[`7c853de`](https://github.com/Fission-AI/OpenSpec/commit/7c853de78c51fc31a2728296f38eae754b9798d5)） | 2027-01-01 | [`skills/setup-openspec`](skills/setup-openspec) |
+| `setup-graphify` | 专用于安装、注册并校验 `Graphify-Labs/graphify` 本地 AST 知识图谱（含 `graphifyy` 官方包名核验与 Hook 边界保护） | 自建（对接 [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) `v0.9.140`） | 2027-01-01（[`6f8b2d1`](https://github.com/Graphify-Labs/graphify/commit/6f8b2d1da28a9b53b7282ea2bfdaa90f1032f770)） | 2027-01-01 | [`skills/setup-graphify`](skills/setup-graphify) |
+| `sync-external-skills` | 读取 `external-skills.json`，优先按专用安装 Skill（`setup-archify`、`setup-superpowers`、`setup-openspec`、`setup-graphify`）或通过脚本同步并校验外部重型 Skills | 本仓库自建 | 2027-01-01 | 2027-01-01 | [`skills/sync-external-skills`](skills/sync-external-skills) |
+| `ponytail` | 写码前 YAGNI 与最小完整改动护栏：优先复用现有代码/标准库/既有依赖，提供 `lite`/`full`/`ultra` 三档并严守安全校验底线 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail)（MIT） | 2026-10-16（[`df9e899`](https://github.com/DietrichGebert/ponytail/commit/df9e89941d50419fd5bcf1de41e28097f1db49b2)） | 2027-01-01 | [`skills/ponytail`](skills/ponytail) |
+| `council` | 面向模糊决策与高风险权衡的四声部对抗评审：主代理先立 Architect 立场，并行派发无上下文污染的 Skeptic / Pragmatist / Critic 子代理辩论后综合裁决 | [affaan-m/ECC](https://github.com/affaan-m/ECC/tree/main/skills/council)（MIT） | 2026-06-11（[`db7f2a6`](https://github.com/affaan-m/ECC/commit/db7f2a6fd5b013d56ec0ba0cfc547ba77baddbce)） | 2027-01-01 | [`skills/council`](skills/council) |
 | `grilling` | 以设计树多轮问答的方式深度拷问方案、决策或想法，帮助用户压力测试思路并达成共识 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)（MIT） | 2026-12-27（[`5f1b898`](https://github.com/mattpocock/skills/commit/5f1b898d6bba14deb58e3055ae5333753333b245)） | 2026-12-31 | [`skills/grilling`](skills/grilling) |
 | `grill-with-docs` | 组合 `grilling` 与 `domain-modeling`，在深度拷问方案与设计的同时持续沉淀 ADR 和术语表文档 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs)（MIT） | 2026-08-15（[`447ca70`](https://github.com/mattpocock/skills/commit/447ca70872026d5b79d6073a546dac082117fed7)） | 2026-12-31 | [`skills/grill-with-docs`](skills/grill-with-docs) |
 | `domain-modeling` | 主动构建并打磨项目领域模型，在讨论设计时校准术语、维护 `GLOSSARY.md` 并谨慎沉淀架构决策记录（ADR） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling)（MIT） | 2026-12-23（[`9ea1c1c`](https://github.com/mattpocock/skills/commit/9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280)） | 2026-12-31 | [`skills/domain-modeling`](skills/domain-modeling) |
+| `triage` | 驱动 Issue 与外部 PR 沿分诊状态机流转（分类、核验、必要时拷问并撰写可供 AFK Agent 执行的 Brief，沉淀 `.out-of-scope/`） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/triage)（MIT） | 2026-09-17（[`d80fa0f`](https://github.com/mattpocock/skills/commit/d80fa0f4ebe0c5714af0adf8670336065233ecc6)） | 2027-01-01 | [`skills/triage`](skills/triage) |
+| `wayfinder` | 将超出单次会话容量的大型模糊目标拆解为共享决策地图（Map + 决策子工单 + 战争迷雾前沿推进），逐个拍板直至路线清晰 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/wayfinder)（MIT） | 2026-12-17（[`61703f8`](https://github.com/mattpocock/skills/commit/61703f8f71d668e40369940cc95e0d758d02e67b)） | 2027-01-01 | [`skills/wayfinder`](skills/wayfinder) |
+| `research` | `wayfinder` 前置依赖：调研外部文档、第三方 API 或知识库，产出可支撑决策的客观事实简报 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/research)（MIT） | 2026-10-29（[`7739eae`](https://github.com/mattpocock/skills/commit/7739eaed7f8f3915437a8def198a6d0d7206dbc7)） | 2027-01-01 | [`skills/research`](skills/research) |
+| `prototype` | `wayfinder` 前置依赖：快速构建逻辑或交互原型（`LOGIC.md` / `UI.md`）以验证设计假设并链接到决策工单 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)（MIT） | 2026-12-04（[`328fd0e`](https://github.com/mattpocock/skills/commit/328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7)） | 2027-01-01 | [`skills/prototype`](skills/prototype) |
 | `to-spec` | 将已讨论的内容直接整理成结构化 Spec（问题、方案、用户故事、测试接缝等）并发布到 Issue Tracker | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec)（MIT） | 2026-08-19（[`5c89081`](https://github.com/mattpocock/skills/commit/5c89081d4bbeb3d039a42093653f90bb698d780e)） | 2026-12-31 | [`skills/to-spec`](skills/to-spec) |
 | `to-tickets` | 将计划或 Spec 拆解为垂直切片（tracer-bullet）工单，声明阻塞依赖并发布到配置好的 Tracker | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets)（MIT） | 2026-11-29（[`255351f`](https://github.com/mattpocock/skills/commit/255351f0a1d3a3a1b6fcf87200c1110f5e8c5777)） | 2026-12-31 | [`skills/to-tickets`](skills/to-tickets) |
 | `implement` | 按 Spec 或工单推进实现：先用 `tdd` 驱动开发、持续运行类型检查与测试、提交后再调用 `code-review` | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement)（MIT） | 2026-12-27（[`a4351dd`](https://github.com/mattpocock/skills/commit/a4351dd7ce7ab86cc94a183efb05abaccbae2470)） | 2026-12-31 | [`skills/implement`](skills/implement) |
@@ -97,7 +114,6 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 #### `setup-matt-pocock-skills`
 
 - **用途**：首次在仓库中启用工程类技能前运行的配置技能（`disable-model-invocation: true`）。探测仓库现状并与用户确认后，生成 `docs/agents/issue-tracker.md`、`docs/agents/domain.md`（以及启用 `triage` 时的 `docs/agents/triage-labels.md`），并在 `CLAUDE.md` 或 `AGENTS.md` 中写入 `## Agent skills` 导航块。
-- **说明**：上游模板文件（`issue-tracker-*.md`）中保留了可选扩展 `/triage` 与 `/wayfinder` 的段落；本仓库暂未收录这两个技能，初始化流程会在检测到未安装 `triage` 时自动跳过对应分诊标签配置。
 - **来源**：[`mattpocock/skills/skills/engineering/setup-matt-pocock-skills`](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（作者：Matt Pocock，协议：MIT License）
 - **上游版本**：`main` 分支 [`6634aff3416b6cd9cc6ac825ab68349096ff35eb`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)（更新于 `2026-12-19`）
 - **同步时间**：`2026-12-31`
@@ -121,13 +137,81 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 - **同步时间**：`2026-12-31`
 - **包含文件**：[`SKILL.md`](skills/setup-archify/SKILL.md)、[`agents/openai.yaml`](skills/setup-archify/agents/openai.yaml)
 
+#### `setup-openspec`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。专用于安装、初始化并校验 [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec) 增量规范工作流：预检环境、确认独立二进制 / Homebrew / npm（Node >= 22.20.0）安装方式与目标项目、执行 `openspec init` 与可选 Profile 配置、提示与 `ai-skills` 的轻量/重型共存边界并验证版本与产物。
+- **依赖文件**：[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)
+- **来源**：自建（对接 [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec) `v2.5.0`，MIT License）
+- **上游版本**：`v2.5.0` [`7c853de78c51fc31a2728296f38eae754b9798d5`](https://github.com/Fission-AI/OpenSpec/commit/7c853de78c51fc31a2728296f38eae754b9798d5)（更新于 `2026-12-29`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/setup-openspec/SKILL.md)、[`agents/openai.yaml`](skills/setup-openspec/agents/openai.yaml)
+
+#### `setup-graphify`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。专用于安装、注册并校验 [`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify)：预检 Python `3.11.5–3.14` 与 `uv` / `pipx`、强校验官方 PyPI 包名 `graphifyy`（双 `y` 防仿冒包）、按平台与作用域（全局 / `--project`）注册 `/graphify` 技能，并明示本地 AST 解析与严格 Hook 边界。
+- **依赖文件**：[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)
+- **来源**：自建（对接 [`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify) `v0.9.140`，Apache-2.0 License）
+- **上游版本**：`v0.9.140` [`6f8b2d1da28a9b53b7282ea2bfdaa90f1032f770`](https://github.com/Graphify-Labs/graphify/commit/6f8b2d1da28a9b53b7282ea2bfdaa90f1032f770)（更新于 `2027-01-01`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/setup-graphify/SKILL.md)、[`agents/openai.yaml`](skills/setup-graphify/agents/openai.yaml)
+
 #### `sync-external-skills`
 
-- **用途**：显式调用技能（`disable-model-invocation: true`）。统一调度 [`external-skills.json`](external-skills.json) 中登记的外部重型 Skills：当条目声明了专用 `setupSkill`（如 `archify` → `setup-archify`、`superpowers` → `setup-superpowers`）时自动派发调用；其余条目走通用 [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 安装与校验流程。
-- **依赖**：[`setup-archify`](skills/setup-archify)、[`setup-superpowers`](skills/setup-superpowers)、[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)
+- **用途**：显式调用技能（`disable-model-invocation: true`）。统一调度 [`external-skills.json`](external-skills.json) 中登记的外部重型 Skills：当条目声明了专用 `setupSkill`（`setup-archify`、`setup-superpowers`、`setup-openspec`、`setup-graphify`）时优先按其流程执行；其余条目走通用 [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 安装与校验流程。
+- **依赖**：[`setup-archify`](skills/setup-archify)、[`setup-superpowers`](skills/setup-superpowers)、[`setup-openspec`](skills/setup-openspec)、[`setup-graphify`](skills/setup-graphify)、[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)
 - **来源**：本仓库自建
-- **更新时间**：`2026-12-31`
+- **更新时间**：`2027-01-01`
 - **包含文件**：[`SKILL.md`](skills/sync-external-skills/SKILL.md)、[`agents/openai.yaml`](skills/sync-external-skills/agents/openai.yaml)
+
+#### `ponytail`
+
+- **用途**：反过度设计与最小完整改动护栏（可自动触发或 `/ponytail lite|full|ultra` 显式切换）。动手前先理清调用方/测试/夹具范围，严格按“是否需要存在 → 复用现有代码 → 标准库/平台特性 → 已装依赖 → 清晰一行 → 最少新代码”顺序决策；严守绝不削减信任边界校验、防数据丢失错误处理、安全与可访问性的底线。
+- **来源**：[`DietrichGebert/ponytail/skills/ponytail`](https://github.com/DietrichGebert/ponytail/tree/main/skills/ponytail)（作者：Dietrich Gebert，协议：MIT License）
+- **上游版本**：`main` 分支 [`df9e89941d50419fd5bcf1de41e28097f1db49b2`](https://github.com/DietrichGebert/ponytail/commit/df9e89941d50419fd5bcf1de41e28097f1db49b2)（更新于 `2026-10-16`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/ponytail/SKILL.md)、[`agents/openai.yaml`](skills/ponytail/agents/openai.yaml)
+
+#### `council`
+
+- **用途**：面向模糊决策、架构权衡与 Go/No-Go 判断的四声部反锚定辩论技能。先由当前主代理独立写下 Architect 初始立场，再并行启动三个不带完整历史对话的隔离上下文子代理（Skeptic 挑战前提、Pragmatist 追求现实落地、Critic 挖掘下行风险），最后按偏见护栏公开各声部立场与最强异见并给出综合裁决。
+- **来源**：[`affaan-m/ECC/skills/council`](https://github.com/affaan-m/ECC/tree/main/skills/council)（协议：MIT License）
+- **上游版本**：`main` 分支 [`db7f2a6fd5b013d56ec0ba0cfc547ba77baddbce`](https://github.com/affaan-m/ECC/commit/db7f2a6fd5b013d56ec0ba0cfc547ba77baddbce)（更新于 `2026-06-11`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/council/SKILL.md)、[`agents/openai.yaml`](skills/council/agents/openai.yaml)
+
+#### `triage`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。沿规范化状态机分诊项目 Issue 与外部 PR（`bug`/`enhancement` + `needs-triage`/`needs-info`/`ready-for-agent`/`ready-for-human`/`wontfix`），必要时调用 `grilling` 与 `domain-modeling` 澄清需求，撰写可供 AFK Agent 接手的 Brief（`AGENT-BRIEF.md`），并将拒绝范围的决策沉淀至 `.out-of-scope/`（`OUT-OF-SCOPE.md`）。
+- **依赖**：[`grilling`](skills/grilling)、[`domain-modeling`](skills/domain-modeling)；**前置配置**：[`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills)
+- **来源**：[`mattpocock/skills/skills/engineering/triage`](https://github.com/mattpocock/skills/tree/main/skills/engineering/triage)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`d80fa0f4ebe0c5714af0adf8670336065233ecc6`](https://github.com/mattpocock/skills/commit/d80fa0f4ebe0c5714af0adf8670336065233ecc6)（更新于 `2026-09-17`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/triage/SKILL.md)、[`AGENT-BRIEF.md`](skills/triage/AGENT-BRIEF.md)、[`OUT-OF-SCOPE.md`](skills/triage/OUT-OF-SCOPE.md)、[`agents/openai.yaml`](skills/triage/agents/openai.yaml)
+
+#### `wayfinder`
+
+- **用途**：显式调用技能（`disable-model-invocation: true`）。面向超出单次 Agent 会话容量的大型模糊目标，在 Issue Tracker 上维护一张共享决策地图（`wayfinder:map`）与按原生阻塞关系组织的决策子工单（`research` / `prototype` / `grilling` / `task`），借助“战争迷雾（Fog of war）”逐个推进前沿决策直至落地方案完全清晰。
+- **依赖**：[`grilling`](skills/grilling)、[`domain-modeling`](skills/domain-modeling)、[`research`](skills/research)、[`prototype`](skills/prototype)；**前置配置**：[`setup-matt-pocock-skills`](skills/setup-matt-pocock-skills)
+- **来源**：[`mattpocock/skills/skills/engineering/wayfinder`](https://github.com/mattpocock/skills/tree/main/skills/engineering/wayfinder)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`61703f8f71d668e40369940cc95e0d758d02e67b`](https://github.com/mattpocock/skills/commit/61703f8f71d668e40369940cc95e0d758d02e67b)（更新于 `2026-12-17`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/wayfinder/SKILL.md)、[`agents/openai.yaml`](skills/wayfinder/agents/openai.yaml)
+
+#### `research`
+
+- **用途**：作为 `wayfinder` 的 AFK 调研依赖同时可独立使用。系统调研官方文档、第三方 API 或本地知识库，提炼准确、可溯源的事实发现以支撑后续决策。
+- **来源**：[`mattpocock/skills/skills/engineering/research`](https://github.com/mattpocock/skills/tree/main/skills/engineering/research)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`7739eaed7f8f3915437a8def198a6d0d7206dbc7`](https://github.com/mattpocock/skills/commit/7739eaed7f8f3915437a8def198a6d0d7206dbc7)（更新于 `2026-10-29`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/research/SKILL.md)、[`agents/openai.yaml`](skills/research/agents/openai.yaml)
+
+#### `prototype`
+
+- **用途**：作为 `wayfinder` 的 HITL 原型验证依赖同时可独立使用。针对“行为怎么运行”或“交互怎么呈现”等关键疑问，分别按 `LOGIC.md` 或 `UI.md` 快速构建最小可验证原型并回链至决策记录。
+- **来源**：[`mattpocock/skills/skills/engineering/prototype`](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype)（作者：Matt Pocock，协议：MIT License）
+- **上游版本**：`main` 分支 [`328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7`](https://github.com/mattpocock/skills/commit/328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7)（更新于 `2026-12-04`）
+- **同步时间**：`2027-01-01`
+- **包含文件**：[`SKILL.md`](skills/prototype/SKILL.md)、[`LOGIC.md`](skills/prototype/LOGIC.md)、[`UI.md`](skills/prototype/UI.md)、[`agents/openai.yaml`](skills/prototype/agents/openai.yaml)
 
 #### `grilling`
 
@@ -243,12 +327,14 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 
 ## 外部重型 Skills（清单管理）
 
-对于体积较大、自带完整运行时引擎或依赖平台原生插件 / Hooks 的技能（不适合直接拷贝源码入库，避免仓库膨胀与功能缺失），统一登记在 [`external-skills.json`](external-skills.json)，通过 [`sync-external-skills`](skills/sync-external-skills)（优先派发各条目对应的专用 `setup-*` Skill）或 [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 按需同步安装。
+对于体积较大、自带完整运行时引擎或依赖平台原生插件 / Hooks 的技能（不适合直接拷贝源码入库，避免仓库膨胀与功能缺失），统一登记在 [`external-skills.json`](external-skills.json)，通过 [`sync-external-skills`](skills/sync-external-skills)（优先按各条目对应的专用 `setup-*` Skill 执行）或 [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 按需同步安装。
 
 | 清单 ID | 包含技能 | 专用安装 Skill | 说明 | 来源 / 协议 | 版本与上游更新时间 | 记录时间 | 环境要求 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `archify` | `archify`、`archify-pr` | [`setup-archify`](skills/setup-archify) | 将想法、Mermaid 草稿或代码仓库生成离线可交互、可编辑的 10 种 HTML 图表与一页式解答，附带 PR/MR 走查技能 | [tt-a1i/archify](https://github.com/tt-a1i/archify)（Apache-2.0） | [`v3.5.0`](https://github.com/tt-a1i/archify/releases/tag/v3.5.0) / 2026-12-27（[`e34325a`](https://github.com/tt-a1i/archify/commit/e34325a0509413d9e69b4c7a51ad7d79e6f28ab8)） | 2026-12-31 | Node.js >= 18 |
 | `superpowers` | 15 个方法论技能（`brainstorming`、`writing-plans`、`test-driven-development`、`systematic-debugging`、`subagent-driven-development` 等） | [`setup-superpowers`](skills/setup-superpowers) | 完整的 AI 编程方法论与多平台插件套件（含 Session Hooks），覆盖需求澄清、计划、TDD、子代理并行开发、排障与代码审查 | [obra/superpowers](https://github.com/obra/superpowers)（MIT） | [`v7.1.0`](https://github.com/obra/superpowers/releases/tag/v7.1.0) / 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986dabe61efd8bee711a6ffe30df679cf6195)） | 2026-12-31 | 目标 Agent 插件 / 扩展机制 |
+| `openspec` | 8 个增量规范技能（`openspec-explore`、`openspec-propose`、`openspec-verify-change`、`openspec-bulk-archive-change` 等） | [`setup-openspec`](skills/setup-openspec) | 面向存量代码库演进的轻量级 Delta Specs CLI 与工作流套件，将当前系统事实与并行变更解耦，防止长周期文档漂移 | [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)（MIT） | [`v2.5.0`](https://github.com/Fission-AI/OpenSpec/releases/tag/v2.5.0) / 2026-12-29（[`7c853de`](https://github.com/Fission-AI/OpenSpec/commit/7c853de78c51fc31a2728296f38eae754b9798d5)） | 2027-01-01 | 独立二进制 / Homebrew / npm (Node >= 22.20) |
+| `graphify` | `graphify` | [`setup-graphify`](skills/setup-graphify) | 无向量库/无 Embedding 的本地代码与文档知识图谱（tree-sitter AST 解析），生成 `graph.html`、`GRAPH_REPORT.md` 与 `graph.json` 供跨会话查询 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify)（Apache-2.0） | [`v0.9.140`](https://github.com/Graphify-Labs/graphify/releases/tag/v0.9.140) / 2027-01-01（[`6f8b2d1`](https://github.com/Graphify-Labs/graphify/commit/6f8b2d1da28a9b53b7282ea2bfdaa90f1032f770)） | 2027-01-01 | Python 3.11.5–3.14 + `uv` / `pipx`（官方包名 `graphifyy`） |
 
 ### 同步安装与校验用法
 
@@ -271,17 +357,23 @@ node scripts/sync-external-skills.mjs --skill archify --agent claude-code --glob
 node scripts/sync-external-skills.mjs --skill superpowers
 node scripts/sync-external-skills.mjs --skill superpowers --agent agy --dry-run
 node scripts/sync-external-skills.mjs --skill superpowers --agent claude-code
+
+# 6. OpenSpec & Graphify：查看安装步骤或按平台预演/注册技能（Graphify 需先 uv tool install graphifyy）
+node scripts/sync-external-skills.mjs --skill openspec --agent claude
+node scripts/sync-external-skills.mjs --skill graphify --agent agy --dry-run
 ```
 
 > **说明**：
 > - `archify-pr` 依赖同级目录或全局已安装的 `archify`，同步脚本会默认将两者一并安装到同一目标位置，并在安装后自动校验伴生技能与 `skill-release.json` 版本。
 > - `superpowers` 建议优先通过各 Agent 的原生插件机制安装（详细 16 平台命令见 [`skills/setup-superpowers/references/platforms.md`](skills/setup-superpowers/references/platforms.md)），以确保 `using-superpowers` 等 Session Hooks 正常工作。
+> - `graphify` 官方 PyPI 包名为双 `y` 的 **`graphifyy`**（CLI 命令为 `graphify`），安装前务必核对包名；纯源码 AST 解析全程本地离线，不外发代码。
 
 ## 新增与维护规范
 
 1. **分级收纳**：纯提示词、规范文档或轻量脚本类 Skill 直接入库到 `skills/<skill-name>/`；自带大型运行时引擎、预打包产物或平台原生插件/Hooks 的重型 Skill 登记到 [`external-skills.json`](external-skills.json) 并通过 [`sync-external-skills`](skills/sync-external-skills) / [`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs) 同步。
-2. **按场景拆分**：保持每个 Skill 职责单一、目标明确，避免将过多不相关流程混在一起。
-3. **编写 `SKILL.md`**：清晰描述适用场景（何时触发）、标准执行流程、注意事项以及输出要求。
-4. **同步更新索引**：新增或调整 Skill 后，及时更新本 README 中的清单表格与详细说明（注明来源、协议、上游更新时间与本地同步/记录时间）。
-5. **提交前自动校验**：执行 `node scripts/validate-repo.mjs && node --test` 确保元数据、外部清单、相对链接与脚本测试全部通过（GitHub Actions CI 会在 PR/Push 时自动复核）。
-6. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。
+2. **语言约定**：所有内置 `skills/*/SKILL.md` 统一使用英文编写（面向多模型 Agent 与上游规范保持一致），仓库根目录 [`README.md`](README.md) 与清单说明使用中文（面向人阅读）。
+3. **按场景拆分**：保持每个 Skill 职责单一、目标明确，避免将过多不相关流程混在一起。
+4. **编写 `SKILL.md`**：清晰描述适用场景（何时触发）、标准执行流程、注意事项以及输出要求。
+5. **同步更新索引**：新增或调整 Skill 后，及时更新本 README 中的清单表格与详细说明（注明来源、协议、上游更新时间与本地同步/记录时间）。
+6. **提交前自动校验**：执行 `node scripts/validate-repo.mjs && node --test` 确保元数据、外部清单、相对链接与脚本测试全部通过（GitHub Actions CI 会在 PR/Push 时自动复核）。
+7. **定期复盘**：结合实际使用反馈，精简冗余指令，补充踩坑记录与常见问题处理方式。

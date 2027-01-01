@@ -169,4 +169,20 @@ test('CLI smoke: zero args prints help and --dry-run resolves aliases cleanly', 
   );
   assert.equal(dryRun.status, 0);
   assert.match(dryRun.stdout, /agy plugin install https:\/\/github\.com\/obra\/superpowers/);
+
+  const graphifyDry = spawnSync(
+    process.execPath,
+    [SCRIPT_PATH, '--skill', 'graphify', '--agent', 'agy', '--dry-run'],
+    { cwd: REPO_ROOT, encoding: 'utf8' },
+  );
+  assert.equal(graphifyDry.status, 0);
+  assert.match(graphifyDry.stdout, /graphify antigravity install/);
+
+  const openspecRun = spawnSync(
+    process.execPath,
+    [SCRIPT_PATH, '--skill', 'openspec', '--agent', 'claude'],
+    { cwd: REPO_ROOT, encoding: 'utf8' },
+  );
+  assert.equal(openspecRun.status, 0);
+  assert.match(openspecRun.stdout, /openspec init/);
 });
