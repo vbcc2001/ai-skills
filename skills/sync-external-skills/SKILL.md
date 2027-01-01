@@ -1,6 +1,6 @@
 ---
 name: sync-external-skills
-description: "Sync and install heavy external skills declared in external-skills.json (dispatches dedicated setup skills such as setup-archify when available). Use when the user wants to list, install, update, or verify external skills managed by this repository."
+description: "Sync, install, and verify heavy external skills declared in external-skills.json, delegating to dedicated setup skills when defined."
 disable-model-invocation: true
 ---
 
@@ -10,10 +10,10 @@ disable-model-invocation: true
 
 ## 已接入的专用安装 Skill
 
-当清单条目声明了 `setupSkill` 时，优先调用对应的专用安装 Skill（保证平台特例、目录冲突检查与健康自检完整执行）：
+当清单条目声明了 `setupSkill` 时，优先按对应的专用安装 Skill 流程执行（保证平台特例、目录冲突检查与健康自检完整执行）：
 
-- `archify`（`tt-a1i/archify`，含 `archify` 与 `archify-pr`）→ Call the Skill tool with `"setup-archify"`.
-- `superpowers`（`obra/superpowers`，含 15 个方法论技能与 Hooks）→ Call the Skill tool with `"setup-superpowers"`.
+- `archify`（`tt-a1i/archify`，含 `archify` 与 `archify-pr`）→ [`skills/setup-archify/SKILL.md`](../setup-archify/SKILL.md)
+- `superpowers`（`obra/superpowers`，含 15 个方法论技能与 Hooks）→ [`skills/setup-superpowers/SKILL.md`](../setup-superpowers/SKILL.md)
 
 ## 执行步骤
 
@@ -27,12 +27,14 @@ node scripts/sync-external-skills.mjs --list
 
 如果用户未指明要同步哪一个，展示清单内容并确认目标条目（默认可逐一同步清单中的所有条目）。
 
-### 2. 优先派发专用 `setupSkill`
+### 2. 优先按专用 `setupSkill` 流程执行
 
 对每个选定的清单条目，检查 `external-skills.json` 中是否配置了 `setupSkill`：
 
-- **存在 `setupSkill` 时**（例如 `archify` 对应 `setup-archify`）：
-  - 直接通过 Skill 工具调用对应的 `<setupSkill>`（如 `Call the Skill tool with "setup-archify"`），由该专用 Skill 负责环境预检、安装范围确认、目录冲突保护、安装以及 `doctor` / 健康检查。
+- **存在 `setupSkill` 时**（例如 `archify` → `setup-archify`、`superpowers` → `setup-superpowers`）：
+  - 注意：各 `setup-*` 技能均声明了 `disable-model-invocation: true`，不能依赖 Skill 工具由模型直接调起。
+  - **在 `ai-skills` 仓库内**（存在 `skills/<setupSkill>/SKILL.md`）：直接读取 `skills/<setupSkill>/SKILL.md` 并完整遵循其步骤（含环境预检、安装范围确认、目录冲突保护、安装与校验）。
+  - **在仓库外独立运行**（无法读取同级目录文件）：提示用户直接手动调用 `/<setupSkill>`，或经确认后回退执行下方通用脚本流程（步骤 3–5）。
   - 若同步多个条目，逐个完成并保留各自的安装与校验结果。
 - **不存在 `setupSkill` 时**：执行下面的通用安装流程（步骤 3–5）。
 

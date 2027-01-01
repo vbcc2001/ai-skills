@@ -24,7 +24,7 @@ Options:
   --cwd <dir>                Working directory for project-local installs (default: current directory)
   --source <primary|github>  Use primary source URL or GitHub fallback source (default: primary)
   --manifest <path>          Path to external-skills.json (default: repo root)
-  --yes                      Pass --yes to skills CLI to skip confirmation prompts
+  --yes, -y                  Pass --yes to skills CLI to skip confirmation prompts
   --dry-run                  Print the commands that would run without executing them
   -h, --help                 Show this help message
 
@@ -33,7 +33,28 @@ Examples:
   node scripts/sync-external-skills.mjs --skill archify --agent claude-code --global --dry-run
   node scripts/sync-external-skills.mjs --skill archify --agent codex --agent cursor --global --yes
   node scripts/sync-external-skills.mjs --skill archify --source github --cwd /path/to/project
+  node scripts/sync-external-skills.mjs --skill superpowers --agent antigravity --dry-run
 `);
+}
+
+function readOptionValue(argv, index, flagName, inlineValue) {
+  if (inlineValue !== undefined) {
+    if (!inlineValue) {
+      throw new Error(`Missing value for ${flagName}`);
+    }
+    return { value: inlineValue, nextIndex: index };
+  }
+  const value = argv[index + 1];
+  if (!value || value.startsWith('-')) {
+    throw new Error(`Missing value for ${flagName}`);
+  }
+  return { value, nextIndex: index + 1 };
+}
+
+function pushUnique(list, value) {
+  if (!list.includes(value)) {
+    list.push(value);
+  }
 }
 
 function parseArgs(argv) {
@@ -44,6 +65,7 @@ function parseArgs(argv) {
     agents: [],
     global: false,
     cwd: process.cwd(),
+    cwdSpecified: false,
     source: 'primary',
     manifest: DEFAULT_MANIFEST,
     yes: false,
@@ -52,51 +74,53 @@ function parseArgs(argv) {
   };
 
   for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === '-h' || arg === '--help') {
+    const raw = argv[i];
+    let flag = raw;
+    let inlineValue;
+    if (raw.startsWith('--') && raw.includes('=')) {
+      const eqIdx = raw.indexOf('=');
+      flag = raw.slice(0, eqIdx);
+      inlineValue = raw.slice(eqIdx + 1);
+    }
+
+    if (flag === '-h' || flag === '--help') {
       opts.help = true;
-    } else if (arg === '--list') {
+    } else if (flag === '--list') {
       opts.list = true;
-    } else if (arg === '--discover') {
+    } else if (flag === '--discover') {
       opts.discover = true;
-    } else if (arg === '--global') {
+    } else if (flag === '--global') {
       opts.global = true;
-    } else if (arg === '--yes' || arg === '-y') {
+    } else if (flag === '--yes' || flag === '-y') {
       opts.yes = true;
-    } else if (arg === '--dry-run') {
+    } else if (flag === '--dry-run') {
       opts.dryRun = true;
-    } else if (arg === '--skill') {
-      const value = argv[++i];
-      if (!value || value.startsWith('-')) {
-        throw new Error('Missing value for --skill');
-      }
-      opts.skills.push(value);
-    } else if (arg === '--agent') {
-      const value = argv[++i];
-      if (!value || value.startsWith('-')) {
-        throw new Error('Missing value for --agent');
-      }
-      opts.agents.push(value);
-    } else if (arg === '--cwd') {
-      const value = argv[++i];
-      if (!value || value.startsWith('-')) {
-        throw new Error('Missing value for --cwd');
-      }
-      opts.cwd = path.resolve(value);
-    } else if (arg === '--source') {
-      const value = argv[++i];
-      if (value !== 'primary' && value !== 'github') {
+    } else if (flag === '--skill') {
+      const parsed = readOptionValue(argv, i, '--skill', inlineValue);
+      i = parsed.nextIndex;
+      pushUnique(opts.skills, parsed.value);
+    } else if (flag === '--agent') {
+      const parsed = readOptionValue(argv, i, '--agent', inlineValue);
+      i = parsed.nextIndex;
+      pushUnique(opts.agents, parsed.value);
+    } else if (flag === '--cwd') {
+      const parsed = readOptionValue(argv, i, '--cwd', inlineValue);
+      i = parsed.nextIndex;
+      opts.cwd = path.resolve(parsed.value);
+      opts.cwdSpecified = true;
+    } else if (flag === '--source') {
+      const parsed = readOptionValue(argv, i, '--source', inlineValue);
+      i = parsed.nextIndex;
+      if (parsed.value !== 'primary' && parsed.value !== 'github') {
         throw new Error('--source must be "primary" or "github"');
       }
-      opts.source = value;
-    } else if (arg === '--manifest') {
-      const value = argv[++i];
-      if (!value || value.startsWith('-')) {
-        throw new Error('Missing value for --manifest');
-      }
-      opts.manifest = path.resolve(value);
+      opts.source = parsed.value;
+    } else if (flag === '--manifest') {
+      const parsed = readOptionValue(argv, i, '--manifest', inlineValue);
+      i = parsed.nextIndex;
+      opts.manifest = path.resolve(parsed.value);
     } else {
-      throw new Error(`Unknown argument: ${arg}`);
+      throw new Error(`Unknown argument: ${raw}`);
     }
   }
 
@@ -140,28 +164,52 @@ function formatCommand(cmd, args) {
     .join(' ');
 }
 
-function resolveNpxCommand() {
-  return process.platform === 'win32' ? 'npx.cmd' : 'npx';
+function execCommand(cmd, args, cwd) {
+  // On Windows, Node.js >= 18.20 / 20.12 / 22+ throws EINVAL when spawning
+  // .cmd/.bat shims (such as npx or npm-installed agent CLIs) without shell: true.
+  const result = spawnSync(cmd, args, {
+    cwd,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+
+  if (result.error) {
+    if (result.error.code === 'ENOENT') {
+      throw new Error(`Command not found on PATH: "${cmd}". Please install it first.`);
+    }
+    throw new Error(`Failed to run "${cmd}": ${result.error.message}`);
+  }
+  if (result.signal) {
+    throw new Error(`Command "${cmd}" terminated by signal ${result.signal}`);
+  }
+  return result.status ?? 1;
 }
 
-function buildSkillsCliArgs(entry, opts) {
-  const source =
-    opts.source === 'github'
-      ? entry.install.fallbackSource || entry.install.source
-      : entry.install.source;
+function resolveInstallSource(entry, sourceMode) {
+  if (sourceMode === 'github') {
+    return entry.install.fallbackSource || entry.install.source;
+  }
+  return entry.install.source;
+}
+
+function buildSkillsCliArgs(entry, opts, agentsOverride, globalOverride) {
+  const source = resolveInstallSource(entry, opts.source);
 
   if (opts.discover) {
     return ['-y', 'skills@latest', 'add', source, '--list', '--full-depth'];
   }
 
+  const agents = agentsOverride ?? opts.agents;
+  const isGlobal = globalOverride ?? opts.global;
+
   const args = ['-y', 'skills@latest', 'add', source];
   for (const skillName of entry.includedSkills || [entry.id]) {
     args.push('--skill', skillName);
   }
-  for (const agent of opts.agents) {
+  for (const agent of agents) {
     args.push('--agent', agent);
   }
-  if (opts.global) {
+  if (isGlobal) {
     args.push('--global');
   }
   if (entry.install.copy !== false) {
@@ -195,31 +243,28 @@ function printManifestList(entries) {
   }
 }
 
-function runPluginPerHarness(entry, opts, npxCmd) {
+function runPluginPerHarness(entry, opts) {
   if (opts.discover) {
-    const source = entry.install.fallbackSource || entry.install.source;
+    const source = resolveInstallSource(entry, opts.source);
     const args = ['-y', 'skills@latest', 'add', source, '--list', '--full-depth'];
-    console.log(`\n==> [${entry.id} ${entry.version}] Discovering (cwd: ${opts.cwd})`);
-    console.log(`$ ${formatCommand(npxCmd, args)}`);
+    console.log(`\n==> [${entry.id} ${entry.version}] Discovering skills via skills CLI (cwd: ${opts.cwd})`);
+    console.log(`$ ${formatCommand('npx', args)}`);
     if (opts.dryRun) return;
-    const result = spawnSync(npxCmd, args, { cwd: opts.cwd, stdio: 'inherit' });
-    if (result.error) {
-      throw new Error(`Failed to run ${npxCmd}: ${result.error.message}`);
-    }
-    if (result.status !== 0) {
-      process.exit(result.status ?? 1);
+    const status = execCommand('npx', args, opts.cwd);
+    if (status !== 0) {
+      process.exit(status);
     }
     return;
   }
 
   const harnessMap = entry.install.harnessCommands || {};
-  const targets = opts.agents.length > 0 ? opts.agents : Object.keys(harnessMap);
+  const availableAgents = Object.keys(harnessMap);
 
   if (opts.agents.length === 0) {
     console.log(
-      `\n==> [${entry.id} ${entry.version}] 按 Agent 原生插件机制安装（请传 --agent <name> 指定目标，或直接调用 ${entry.setupSkill || '对应安装 Skill'}）：`
+      `\n==> [${entry.id} ${entry.version}] 按 Agent 原生插件机制安装（请传 --agent <name> 指定目标，或调用 ${entry.setupSkill || '对应安装 Skill'}）：`
     );
-    for (const agent of targets) {
+    for (const agent of availableAgents) {
       const spec = harnessMap[agent];
       if (!spec) continue;
       if (spec.type === 'cli') {
@@ -235,17 +280,23 @@ function runPluginPerHarness(entry, opts, npxCmd) {
     return;
   }
 
-  for (const agent of targets) {
+  if (opts.cwdSpecified) {
+    console.log(`[note] ${entry.id}: 原生插件 CLI 通常执行全局安装，--cwd 参数不会改变其安装目录。`);
+  }
+
+  let matchedCount = 0;
+  const missingAgents = [];
+
+  for (const agent of opts.agents) {
     const spec = harnessMap[agent];
     if (!spec) {
-      console.warn(
-        `[warn] ${entry.id}: 未在清单中找到 agent "${agent}" 的原生安装命令（支持: ${Object.keys(harnessMap).join(', ')}）`
-      );
+      missingAgents.push(agent);
       continue;
     }
+    matchedCount += 1;
 
     if (spec.type === 'in-app') {
-      console.log(`\n==> [${entry.id} ${entry.version}] ${agent} 需在应用内执行以下命令:`);
+      console.log(`\n==> [${entry.id} ${entry.version}] ${agent} 需在应用内/终端手动执行以下命令:`);
       for (const line of spec.instructions) {
         console.log(`  ${line}`);
       }
@@ -253,23 +304,97 @@ function runPluginPerHarness(entry, opts, npxCmd) {
     }
 
     if (spec.type === 'cli') {
-      console.log(`\n==> [${entry.id} ${entry.version}] Syncing for ${agent} (cwd: ${opts.cwd})`);
+      console.log(`\n==> [${entry.id} ${entry.version}] Syncing for ${agent}`);
       for (const [cmd, ...args] of spec.commands) {
         console.log(`$ ${formatCommand(cmd, args)}`);
         if (opts.dryRun) continue;
-        const result = spawnSync(cmd, args, { cwd: opts.cwd, stdio: 'inherit' });
-        if (result.error) {
-          throw new Error(`Failed to run ${cmd}: ${result.error.message}`);
-        }
-        if (result.status !== 0) {
-          process.exit(result.status ?? 1);
+        const status = execCommand(cmd, args, opts.cwd);
+        if (status !== 0) {
+          process.exit(status);
         }
       }
     }
   }
 
+  if (matchedCount === 0) {
+    throw new Error(
+      `${entry.id}: 未在清单中找到有效 --agent 目标 [${missingAgents.join(', ')}]（可用: ${availableAgents.join(', ')}）`
+    );
+  }
+
+  if (missingAgents.length > 0) {
+    console.warn(
+      `[warn] ${entry.id}: 未在清单中找到 agent [${missingAgents.join(', ')}] 的原生安装命令（支持: ${availableAgents.join(', ')}）`
+    );
+  }
+
   if (entry.verify?.command) {
     console.log(`\n[verify] ${entry.verify.command}`);
+  }
+}
+
+function buildSkillsCliInvocations(entry, opts) {
+  if (opts.discover) {
+    return [{ label: 'Discovering', args: buildSkillsCliArgs(entry, opts) }];
+  }
+
+  // On native Windows, skills CLI requires installing devin without --global.
+  if (process.platform === 'win32' && opts.global && opts.agents.includes('devin')) {
+    const otherAgents = opts.agents.filter((a) => a !== 'devin');
+    const invocations = [];
+    if (otherAgents.length > 0) {
+      invocations.push({
+        label: `Syncing (${otherAgents.join(', ')})`,
+        args: buildSkillsCliArgs(entry, opts, otherAgents, true),
+      });
+    }
+    console.log('[note] Windows 下 devin 不支持 --global，已自动拆分为独立命令执行。');
+    invocations.push({
+      label: 'Syncing (devin, without --global on Windows)',
+      args: buildSkillsCliArgs(entry, opts, ['devin'], false),
+    });
+    return invocations;
+  }
+
+  return [{ label: 'Syncing', args: buildSkillsCliArgs(entry, opts) }];
+}
+
+function runSkillsCli(entry, opts) {
+  if (opts.agents.length > 0 && Array.isArray(entry.supportedAgents)) {
+    const unsupported = opts.agents.filter((a) => !entry.supportedAgents.includes(a));
+    if (unsupported.length > 0) {
+      console.warn(
+        `[warn] ${entry.id}: agent(s) [${unsupported.join(', ')}] not in manifest supportedAgents (${entry.supportedAgents.join(', ')})`
+      );
+    }
+  }
+
+  const invocations = buildSkillsCliInvocations(entry, opts);
+  for (const { label, args } of invocations) {
+    console.log(`\n==> [${entry.id} ${entry.version}] ${label} (cwd: ${opts.cwd})`);
+    console.log(`$ ${formatCommand('npx', args)}`);
+
+    if (opts.dryRun) {
+      continue;
+    }
+
+    const status = execCommand('npx', args, opts.cwd);
+    if (status !== 0) {
+      if (opts.source === 'primary' && entry.install.fallbackSource) {
+        console.error(
+          `\n[hint] 主安装源失败，可重试 GitHub 备用源: node scripts/sync-external-skills.mjs --skill ${entry.id} --source github ...`
+        );
+      }
+      process.exit(status);
+    }
+  }
+
+  if (!opts.discover && entry.verify?.command) {
+    if (opts.dryRun) {
+      console.log(`    (安装后请执行校验: ${entry.verify.command})`);
+    } else {
+      console.log(`\n[verify] 请按实际安装路径执行健康检查:\n  ${entry.verify.command}`);
+    }
   }
 }
 
@@ -292,59 +417,18 @@ function main() {
     throw new Error(`Target working directory does not exist: ${opts.cwd}`);
   }
 
-  const npxCmd = resolveNpxCommand();
-
   for (const entry of entries) {
-    if (opts.agents.length > 0 && Array.isArray(entry.supportedAgents)) {
-      const unsupported = opts.agents.filter((a) => !entry.supportedAgents.includes(a));
-      if (unsupported.length > 0) {
-        console.warn(
-          `[warn] ${entry.id}: agent(s) [${unsupported.join(', ')}] not in manifest supportedAgents (${entry.supportedAgents.join(', ')})`
-        );
-      }
-    }
-
     if (entry.install?.method === 'plugin-per-harness') {
-      runPluginPerHarness(entry, opts, npxCmd);
+      runPluginPerHarness(entry, opts);
       continue;
     }
 
-    if (entry.install?.method !== 'skills-cli') {
-      throw new Error(`Unsupported install method "${entry.install?.method}" for "${entry.id}"`);
-    }
-
-    const args = buildSkillsCliArgs(entry, opts);
-    const rendered = formatCommand(npxCmd, args);
-    console.log(`\n==> [${entry.id} ${entry.version}] ${opts.discover ? 'Discovering' : 'Syncing'} (cwd: ${opts.cwd})`);
-    console.log(`$ ${rendered}`);
-
-    if (opts.dryRun) {
-      if (!opts.discover && entry.verify?.command) {
-        console.log(`    (安装后请执行校验: ${entry.verify.command})`);
-      }
+    if (entry.install?.method === 'skills-cli') {
+      runSkillsCli(entry, opts);
       continue;
     }
 
-    const result = spawnSync(npxCmd, args, {
-      cwd: opts.cwd,
-      stdio: 'inherit',
-    });
-
-    if (result.error) {
-      throw new Error(`Failed to run ${npxCmd}: ${result.error.message}`);
-    }
-    if (result.status !== 0) {
-      if (opts.source === 'primary' && entry.install.fallbackSource) {
-        console.error(
-          `\n[hint] 主安装源失败，可重试 GitHub 备用源: node scripts/sync-external-skills.mjs --skill ${entry.id} --source github ...`
-        );
-      }
-      process.exit(result.status ?? 1);
-    }
-
-    if (!opts.discover && entry.verify?.command) {
-      console.log(`\n[verify] 请按实际安装路径执行健康检查:\n  ${entry.verify.command}`);
-    }
+    throw new Error(`Unsupported install method "${entry.install?.method}" for "${entry.id}"`);
   }
 }
 
