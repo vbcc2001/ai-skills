@@ -203,6 +203,234 @@
         "command": "重开一个新会话，发送 \"Let's make a react todo list\"，确认 Agent 自动触发 brainstorming 提问澄清需求而非直接写代码"
       },
       "notes": "包含 15 个联动技能与各 Agent 平台专属插件/Hooks，官方建议优先按各平台原生插件机制安装以自动启用 Hooks，故纳入外部重型清单管理。"
+    },
+    {
+      "id": "openspec",
+      "name": "OpenSpec",
+      "description": "面向存量代码库演进的轻量级增量规范（Delta Specs）CLI 与工作流技能套件：将当前系统事实与并行变更提案解耦，防止长周期文档漂移",
+      "repository": "https://github.com/Fission-AI/OpenSpec",
+      "website": "https://openspec.dev",
+      "license": "MIT",
+      "version": "v2.5.0",
+      "upstreamRef": "v2.5.0",
+      "upstreamCommit": "7c853de78c51fc31a2728296f38eae754b9798d5",
+      "upstreamUpdatedAt": "2026-12-29",
+      "recordedAt": "2027-01-01",
+      "setupSkill": "setup-openspec",
+      "includedSkills": [
+        "openspec-explore",
+        "openspec-propose",
+        "openspec-new-change",
+        "openspec-continue-change",
+        "openspec-ff-change",
+        "openspec-verify-change",
+        "openspec-bulk-archive-change",
+        "openspec-onboard"
+      ],
+      "supportedAgents": [
+        "claude-code",
+        "antigravity",
+        "codex",
+        "cursor",
+        "opencode",
+        "github-copilot",
+        "gemini-cli",
+        "devin"
+      ],
+      "requirements": [
+        "OpenSpec 独立二进制 CLI（macOS/Linux: curl 安装或 brew install openspec；Windows: PowerShell irm 安装；npm 安装需 Node.js >= 22.20.0）"
+      ],
+      "install": {
+        "method": "plugin-per-harness",
+        "source": "https://github.com/Fission-AI/OpenSpec",
+        "fallbackSource": "Fission-AI/OpenSpec",
+        "harnessCommands": {
+          "claude-code": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（在向导中选择 Claude Code）"
+            ]
+          },
+          "antigravity": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 Antigravity / Agent Skills）"
+            ]
+          },
+          "codex": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 Codex，调用前缀为 $openspec-*）"
+            ]
+          },
+          "cursor": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 Cursor）"
+            ]
+          },
+          "opencode": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 OpenCode）"
+            ]
+          },
+          "github-copilot": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 GitHub Copilot）"
+            ]
+          },
+          "gemini-cli": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 Gemini CLI）"
+            ]
+          },
+          "devin": {
+            "type": "in-app",
+            "instructions": [
+              "1) 安装 CLI: curl -fsSL https://openspec.dev/cli/install.sh | sh (或 brew install openspec / npm install -g @fission-ai/openspec@latest)",
+              "2) 在目标项目根目录执行: openspec init（选择 Devin / Agent Skills）"
+            ]
+          }
+        }
+      },
+      "verify": {
+        "command": "openspec --version && 确认目标项目已生成 openspec/ 目录与对应工具技能文件"
+      },
+      "notes": "通过独立 CLI 管理增量规范、Profile 与 30+ 助手的技能同步（openspec init / openspec update），适合中大型存量代码库演进，故纳入外部重型清单管理。"
+    },
+    {
+      "id": "graphify",
+      "name": "Graphify",
+      "description": "无向量库/无 Embedding 的本地代码与文档知识图谱工具：基于 tree-sitter AST 解析源码依赖，生成可交互 graph.html、GRAPH_REPORT.md 与 graph.json 供 Agent 跨会话查询",
+      "repository": "https://github.com/Graphify-Labs/graphify",
+      "website": "https://graphify.com",
+      "license": "Apache-2.0",
+      "version": "v0.9.140",
+      "upstreamRef": "v0.9.140",
+      "upstreamCommit": "6f8b2d1da28a9b53b7282ea2bfdaa90f1032f770",
+      "upstreamUpdatedAt": "2027-01-01",
+      "recordedAt": "2027-01-01",
+      "setupSkill": "setup-graphify",
+      "includedSkills": [
+        "graphify"
+      ],
+      "supportedAgents": [
+        "claude-code",
+        "antigravity",
+        "codex",
+        "cursor",
+        "opencode",
+        "github-copilot",
+        "gemini-cli",
+        "devin",
+        "factory-droid",
+        "hermes-agent",
+        "kimi-code",
+        "pi",
+        "universal"
+      ],
+      "requirements": [
+        "Python 3.11.5–3.14 及 uv（推荐: uv tool install graphifyy）或 pipx（注意官方 PyPI 包名为双 y 的 graphifyy）"
+      ],
+      "install": {
+        "method": "plugin-per-harness",
+        "source": "https://github.com/Graphify-Labs/graphify",
+        "fallbackSource": "Graphify-Labs/graphify",
+        "harnessCommands": {
+          "claude-code": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install"]
+            ]
+          },
+          "antigravity": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "antigravity", "install"]
+            ]
+          },
+          "codex": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "codex"]
+            ]
+          },
+          "cursor": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "cursor", "install"]
+            ]
+          },
+          "opencode": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "opencode"]
+            ]
+          },
+          "github-copilot": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "copilot"]
+            ]
+          },
+          "gemini-cli": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "gemini"]
+            ]
+          },
+          "devin": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "devin", "install"]
+            ]
+          },
+          "factory-droid": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "droid"]
+            ]
+          },
+          "hermes-agent": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "hermes"]
+            ]
+          },
+          "kimi-code": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "kimi"]
+            ]
+          },
+          "pi": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "pi"]
+            ]
+          },
+          "universal": {
+            "type": "cli",
+            "commands": [
+              ["graphify", "install", "--platform", "agents"]
+            ]
+          }
+        }
+      },
+      "verify": {
+        "command": "graphify --version && 确认目标平台已生成 graphify/SKILL.md，随后在新会话运行 /graphify .（Codex 为 $graphify .）"
+      },
+      "notes": "依赖 Python 运行时与 tree-sitter AST 引擎（通过 PyPI 官方包 graphifyy 安装 CLI，再按平台注册技能与可选 Hook），故纳入外部重型清单管理；源码 AST 解析完全本地离线，文档/PDF 语义分析使用助手模型或可选 API Key。"
     }
   ]
 }
