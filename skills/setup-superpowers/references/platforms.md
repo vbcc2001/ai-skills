@@ -60,20 +60,11 @@ hermes plugins install obra/superpowers --enable
 ```
 - Restart active sessions after installing. (Note: Hermes lacks a post-compaction hook; start a fresh session if skills stop triggering after compaction.)
 
-### Muse (`muse`)
-```bash
-git clone https://github.com/obra/superpowers.git /tmp/superpowers
-muse plugins install /tmp/superpowers
-muse plugins approve superpowers
-```
-- Update: `muse plugins update superpowers`
-- Restart active sessions so the `SessionStart` hook takes effect.
-
 ---
 
-## In-App / Slash-Command Harnesses
+## In-App / Manual Harnesses
 
-Run inside the agent's own chat or TUI:
+Run inside the agent's own chat/TUI, or follow manual clone/approve steps:
 
 ### Claude Code
 Official marketplace:
@@ -113,6 +104,13 @@ Send this prompt inside OpenCode:
 ```text
 Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md
 ```
+
+### Muse (`muse`)
+```bash
+git clone https://github.com/obra/superpowers.git && muse plugins install ./superpowers && muse plugins approve superpowers
+```
+- Update: `muse plugins update superpowers`
+- Restart active sessions so the `SessionStart` hook takes effect.
 
 ---
 

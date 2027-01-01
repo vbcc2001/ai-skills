@@ -36,7 +36,7 @@ Wait for confirmation before running installs or editing repo files.
 
 Read [`references/platforms.md`](references/platforms.md) for the confirmed harness(es) only (it covers both install and update commands, plus platform caveats). If a harness is not listed or a command fails due to upstream CLI changes, fetch the latest install section from `https://github.com/obra/superpowers` (via `gh api repos/obra/superpowers/readme` or web fetch) before improvising.
 
-- **Inside `ai-skills` (for fresh installs)**: you can preview or run CLI installs through the shared manifest script (`external-skills.json`):
+- **Inside `ai-skills` (for fresh installs)**: you can preview or run CLI installs through the shared manifest script (`external-skills.json`); both canonical manifest IDs (`antigravity`, `factory-droid`, `grok-build`, `qwen-code`, `hermes-agent`, `gemini-cli`, `github-copilot`, `kimi-code`, `claude-code`) and short CLI aliases (`agy`, `droid`, `grok`, `qwen`, `hermes`, `gemini`, `copilot`, `kimi`, `claude`) are accepted:
   ```bash
   node scripts/sync-external-skills.mjs --skill superpowers --agent <agent> --dry-run
   node scripts/sync-external-skills.mjs --skill superpowers --agent <agent>

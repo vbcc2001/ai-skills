@@ -69,7 +69,7 @@ Before writing anything, inspect every selected agent destination directory for 
   - `~/.cursor/skills/{archify,archify-pr}`
   - `~/.agents/skills/{archify,archify-pr}`
   - `~/.config/devin/skills/{archify,archify-pr}`
-  - `~/.gemini/antigravity/skills/{archify,archify-pr}`
+  - `~/.gemini/antigravity/skills/{archify,archify-pr}` *(only if also targeting Antigravity outside the 6 upstream-documented `supportedAgents`)*
 - If an existing `archify` or `archify-pr` directory is found:
   - Check whether it is a clean prior Archify installation (e.g., contains `archify/skill-release.json` and `archify/bin/archify.mjs`, or `archify-pr/bin/archify-pr.mjs`).
   - If it contains unmanaged/custom files or looks like an unrelated directory, **stop and report the conflict** before running the installer. Preserve existing files; never delete or overwrite them without explicit approval.
@@ -78,7 +78,7 @@ Before writing anything, inspect every selected agent destination directory for 
 
 Tell the user the exact command being executed, then install with `--copy` so `archify` and `archify-pr` sit side by side:
 
-- Inside `ai-skills` (preferred):
+- Inside `ai-skills` (preferred — automatically runs version check & `doctor` after install):
   ```bash
   node scripts/sync-external-skills.mjs \
     --skill archify \
@@ -97,12 +97,14 @@ Tell the user the exact command being executed, then install with `--copy` so `a
   ```
 
 Platform note:
-- On **native Windows**, install `devin` in its own command **without** `--global`.
+- On **native Windows**, install `devin` in its own command **without** `--global` (`scripts/sync-external-skills.mjs` handles this automatically).
 - Do not add unrelated skills, third-party sources, or force flags.
 
 ### 6. Verify with `doctor` (mandatory)
 
-For every installed `<installed-archify-path>` reported by the installer, run:
+`scripts/sync-external-skills.mjs` automatically locates the installed `archify` directory, compares `skill-release.json` against `external-skills.json`, and runs `doctor` (you can also re-run verification anytime via `node scripts/sync-external-skills.mjs --skill archify --agent <agent> [--global | --cwd <dir>] --verify`).
+
+If running standalone or if automatic discovery skipped a custom path, run for every installed `<installed-archify-path>`:
 
 ```bash
 node "<installed-archify-path>/bin/archify.mjs" doctor
