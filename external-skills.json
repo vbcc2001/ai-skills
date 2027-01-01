@@ -82,12 +82,19 @@
         "codex",
         "cursor",
         "devin",
+        "factory-droid",
         "gemini-cli",
         "github-copilot",
-        "opencode"
+        "grok-build",
+        "kimi-code",
+        "opencode",
+        "pi",
+        "qwen-code",
+        "hermes-agent",
+        "muse"
       ],
       "requirements": [
-        "对应目标 Agent 的官方插件 / 扩展机制（无原生插件时可用 Node.js >= 18）"
+        "对应目标 Agent 的官方插件 / 扩展机制（使用 --discover 探测时需 Node.js >= 18）"
       ],
       "install": {
         "method": "plugin-per-harness",
@@ -126,6 +133,13 @@
               ["devin", "plugins", "install", "obra/superpowers"]
             ]
           },
+          "factory-droid": {
+            "type": "cli",
+            "commands": [
+              ["droid", "plugin", "marketplace", "add", "https://github.com/obra/superpowers"],
+              ["droid", "plugin", "install", "superpowers@superpowers"]
+            ]
+          },
           "gemini-cli": {
             "type": "cli",
             "commands": [
@@ -139,16 +153,54 @@
               ["copilot", "plugin", "install", "superpowers@superpowers-marketplace"]
             ]
           },
+          "grok-build": {
+            "type": "cli",
+            "commands": [
+              ["grok", "plugin", "install", "superpowers@xai-official", "--trust"]
+            ]
+          },
+          "kimi-code": {
+            "type": "in-app",
+            "instructions": [
+              "/plugins install https://github.com/obra/superpowers",
+              "(或 /plugins → Marketplace → Superpowers)"
+            ]
+          },
           "opencode": {
             "type": "in-app",
             "instructions": [
               "让 OpenCode 读取并按 https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md 执行安装"
             ]
+          },
+          "pi": {
+            "type": "cli",
+            "commands": [
+              ["pi", "install", "git:github.com/obra/superpowers"]
+            ]
+          },
+          "qwen-code": {
+            "type": "cli",
+            "commands": [
+              ["qwen", "extensions", "install", "obra/superpowers"]
+            ]
+          },
+          "hermes-agent": {
+            "type": "cli",
+            "commands": [
+              ["hermes", "plugins", "install", "obra/superpowers", "--enable"]
+            ]
+          },
+          "muse": {
+            "type": "in-app",
+            "instructions": [
+              "git clone https://github.com/obra/superpowers.git && muse plugins install ./superpowers && muse plugins approve superpowers",
+              "安装后重启活跃 Muse 会话以加载 SessionStart Hook"
+            ]
           }
         }
       },
       "verify": {
-        "command": "在目标 Agent 插件列表确认 superpowers 已启用，并核对 using-superpowers 与 diagnosing-superpowers 等 15 个技能可见"
+        "command": "重开一个新会话，发送 \"Let's make a react todo list\"，确认 Agent 自动触发 brainstorming 提问澄清需求而非直接写代码"
       },
       "notes": "包含 15 个联动技能与各 Agent 平台专属插件/Hooks，官方建议优先按各平台原生插件机制安装以自动启用 Hooks，故纳入外部重型清单管理。"
     }

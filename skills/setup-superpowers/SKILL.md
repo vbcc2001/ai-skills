@@ -34,10 +34,16 @@ Wait for confirmation before running installs or editing repo files.
 
 ### 3. Install or update
 
-Read [`references/platforms.md`](references/platforms.md) for the confirmed harness(es) only. If a harness is not listed or a command fails due to upstream CLI changes, fetch the latest install section from `https://github.com/obra/superpowers` (via `gh api repos/obra/superpowers/readme` or web fetch) before improvising.
+Read [`references/platforms.md`](references/platforms.md) for the confirmed harness(es) only (it covers both install and update commands, plus platform caveats). If a harness is not listed or a command fails due to upstream CLI changes, fetch the latest install section from `https://github.com/obra/superpowers` (via `gh api repos/obra/superpowers/readme` or web fetch) before improvising.
 
-- **CLI-installable harnesses** (`agy`, `gemini`, `copilot`, `devin`, `droid`, `grok`, `pi`, `qwen`, `hermes`, `muse`): run the official install/update command and report the exact result.
-- **In-app / slash-command harnesses** (Claude Code, Cursor, Codex App/CLI, Kimi Code, OpenCode): output the exact commands for the user to run inside that agent's chat/TUI.
+- **Inside `ai-skills` (for fresh installs)**: you can preview or run CLI installs through the shared manifest script (`external-skills.json`):
+  ```bash
+  node scripts/sync-external-skills.mjs --skill superpowers --agent <agent> --dry-run
+  node scripts/sync-external-skills.mjs --skill superpowers --agent <agent>
+  ```
+- **Standalone or updates**:
+  - **CLI-installable harnesses** (`agy`, `gemini`, `copilot`, `devin`, `droid`, `grok`, `pi`, `qwen`, `hermes`): run the official install/update command from `references/platforms.md` and report the exact result.
+  - **In-app / manual harnesses** (Claude Code, Cursor, Codex App/CLI, Kimi Code, OpenCode, Muse): output the exact commands for the user to run.
 
 Done when every selected CLI harness exits cleanly and every in-app harness has its exact commands printed.
 

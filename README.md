@@ -47,7 +47,7 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 | 名称 | 说明 | 来源 | 上游更新时间 | 同步时间 | 路径 |
 | --- | --- | --- | --- | --- | --- |
 | `setup-matt-pocock-skills` | 初始化仓库工程技能配置（Issue Tracker、分诊标签与领域文档布局） | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills)（MIT） | 2026-12-19（[`6634aff`](https://github.com/mattpocock/skills/commit/6634aff3416b6cd9cc6ac825ab68349096ff35eb)） | 2026-12-31 | [`skills/setup-matt-pocock-skills`](skills/setup-matt-pocock-skills) |
-| `setup-superpowers` | 不合并上游仓库，按当前环境探测并引导安装/更新 `obra/superpowers`，可选配置与 `ai-skills` 的共存优先级规则 | 自建（对接 [obra/superpowers](https://github.com/obra/superpowers) `v7.1.0`） | 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986d)） | 2026-12-31 | [`skills/setup-superpowers`](skills/setup-superpowers) |
+| `setup-superpowers` | 不合并上游仓库，按当前环境探测并引导安装/更新 `obra/superpowers`，可选配置与 `ai-skills` 的共存优先级规则 | 自建（对接 [obra/superpowers](https://github.com/obra/superpowers) `v7.1.0`） | 2026-12-12（[`522986d`](https://github.com/obra/superpowers/commit/522986dabe61efd8bee711a6ffe30df679cf6195)） | 2026-12-31 | [`skills/setup-superpowers`](skills/setup-superpowers) |
 | `setup-archify` | 专用于安装与校验 `tt-a1i/archify`（`archify` + `archify-pr`）：含环境预检、目录冲突保护、安装与 `doctor` 自检 | 自建（对接 [tt-a1i/archify](https://github.com/tt-a1i/archify) `v3.5.0`） | 2026-12-27（[`e34325a`](https://github.com/tt-a1i/archify/commit/e34325a0509413d9e69b4c7a51ad7d79e6f28ab8)） | 2026-12-31 | [`skills/setup-archify`](skills/setup-archify) |
 | `sync-external-skills` | 读取 `external-skills.json`，优先派发专用安装 Skill（`setup-archify`、`setup-superpowers`）或通过脚本同步并校验外部重型 Skills | 本仓库自建 | 2026-12-31 | 2026-12-31 | [`skills/sync-external-skills`](skills/sync-external-skills) |
 | `grilling` | 以设计树多轮问答的方式深度拷问方案、决策或想法，帮助用户压力测试思路并达成共识 | [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)（MIT） | 2026-12-27（[`5f1b898`](https://github.com/mattpocock/skills/commit/5f1b898d6bba14deb58e3055ae5333753333b245)） | 2026-12-31 | [`skills/grilling`](skills/grilling) |
@@ -77,8 +77,9 @@ sync-external-skills (按 external-skills.json 统一调度外部重型 Skills)
 #### `setup-superpowers`
 
 - **用途**：显式调用技能（`disable-model-invocation: true`）。在不合并上游仓库的前提下，探测当前机器已安装的 Coding Agent（覆盖 Claude Code、Antigravity、Cursor、Codex、Gemini CLI、Copilot CLI、OpenCode 等 16 个平台），引导执行或输出 `obra/superpowers` 官方安装/更新命令，并可按需在 `CLAUDE.md` / `AGENTS.md` 写入与 `ai-skills` 的共存优先级规则及完成安装验收。
+- **依赖文件**：[`external-skills.json`](external-skills.json)、[`scripts/sync-external-skills.mjs`](scripts/sync-external-skills.mjs)（在仓库外也可依据 `references/platforms.md` 独立运行）
 - **来源**：自建（安装命令核对自 [`obra/superpowers`](https://github.com/obra/superpowers) `v7.1.0`，MIT License）
-- **上游版本**：`v7.1.0` [`522986d`](https://github.com/obra/superpowers/commit/522986d)（更新于 `2026-12-12`）
+- **上游版本**：`v7.1.0` [`522986dabe61efd8bee711a6ffe30df679cf6195`](https://github.com/obra/superpowers/commit/522986dabe61efd8bee711a6ffe30df679cf6195)（更新于 `2026-12-12`）
 - **同步时间**：`2026-12-31`
 - **包含文件**：[`SKILL.md`](skills/setup-superpowers/SKILL.md)、[`references/platforms.md`](skills/setup-superpowers/references/platforms.md)、[`agents/openai.yaml`](skills/setup-superpowers/agents/openai.yaml)
 

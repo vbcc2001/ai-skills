@@ -1,6 +1,6 @@
 ---
 name: setup-archify
-description: "Install and verify tt-a1i/archify (core archify + companion archify-pr skills) into target coding agents with pre-flight checks, conflict protection, and doctor verification. Use when the user asks to install, set up, update, or verify Archify."
+description: "Install and verify tt-a1i/archify (core archify + companion archify-pr skills) into target coding agents with pre-flight checks, conflict protection, and doctor verification."
 disable-model-invocation: true
 ---
 
